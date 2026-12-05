@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mzinga Maji — Deni & SMS</title>
+<style>
+  :root{
+    --deep:#0b3d4c; --teal:#0f6674; --aqua:#3aa0ac;
+    --foam:#eaf5f4; --sand:#d98e4a; --ink:#0b2530;
+    --danger:#b3432f; --line:#cfe3e1; --ok:#2f8f5b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,var(--deep) 0%, var(--teal) 180px, var(--foam) 180px);
+    color:var(--ink); min-height:100vh; padding-bottom:60px;
+  }
+  header{ padding:26px 20px 16px; color:#fff; text-align:center; }
+  header .eyebrow{ letter-spacing:.14em; text-transform:uppercase; font-size:11px; opacity:.75; margin-bottom:6px; }
+  header h1{ margin:0; font-size:22px; font-weight:700; }
+  header p{ margin:8px 0 0; font-size:13px; opacity:.85; max-width:420px; margin:8px auto 0; }
+  .wave{ height:3px; background:linear-gradient(90deg,var(--sand),var(--aqua),var(--sand)); margin:14px auto 0; width:60px; border-radius:2px; }
+  main{ max-width:560px; margin:0 auto; padding:0 16px; }
+  .card{ background:#fff; border-radius:14px; box-shadow:0 8px 24px rgba(11,61,76,.12); padding:18px; margin-top:-30px; position:relative; z-index:2; margin-bottom:14px; }
+  .note{ font-size:12.5px; color:#5a7a80; background:var(--foam); border-radius:8px; padding:10px 12px; margin-bottom:14px; line-height:1.5; }
+  .note b{ color:var(--deep); }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .tab{ flex:1; text-align:center; padding:9px 6px; border-radius:8px; font-size:12.5px; font-weight:600;
+        background:var(--foam); color:var(--teal); cursor:pointer; border:1px solid var(--line); }
+  .tab.active{ background:var(--deep); color:#fff; border-color:var(--deep); }
+
+  textarea#pasteBox{
+    width:100%; min-height:120px; border:1px solid var(--line); border-radius:8px;
+    padding:10px; font-family:'Consolas',monospace; font-size:11.5px; resize:vertical; color:var(--ink);
+  }
+  .row{ display:flex; gap:8px; margin-top:10px; }
+  .btn{
+    flex:1; background:var(--deep); color:#fff; border:none; padding:11px 14px;
+    border-radius:8px; font-size:13.5px; font-weight:700; cursor:pointer;
+  }
+  .btn.secondary{ background:#fff; color:var(--deep); border:1px solid var(--line); }
+  .btn.small{ padding:8px 10px; font-size:12px; }
+  input[type=file]{ font-size:12.5px; }
+
+  .filterRow{ display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .filterRow label{ font-size:12px; color:var(--deep); font-weight:600; }
+  .filterRow select, .filterRow input[type=number]{
+    border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12.5px;
+  }
+  .msgTemplate{ margin-top:12px; }
+  .msgTemplate label{ font-size:12px; font-weight:700; color:var(--deep); display:block; margin-bottom:4px; }
+  .msgTemplate textarea{
+    width:100%; min-height:70px; border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; font-family:inherit; font-size:12.5px; resize:vertical; color:var(--ink);
+  }
+  .placeholders{ font-size:11px; color:#5a7a80; margin-top:4px; }
+  .placeholders code{ background:var(--foam); padding:1px 5px; border-radius:4px; color:var(--deep); }
+
+  .total-bar{
+    background:var(--deep); color:#fff; border-radius:10px; padding:12px 16px;
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:13px;
+  }
+  .total-bar b{ font-size:16px; }
+  .results-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+  .results-head h2{ font-size:15px; margin:0; color:var(--deep); }
+  .results-head span{ font-size:12px; color:#5a7a80; }
+
+  .search{ width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:13px; margin-bottom:12px; }
+
+  .debtor{
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--sand);
+    border-radius:10px; padding:14px; margin-bottom:10px;
+  }
+  .debtor.sent{ border-left-color:var(--ok); opacity:.6; }
+  .debtor .name{ font-weight:700; font-size:15px; color:var(--ink); }
+  .debtor .meta{ font-size:12px; color:#5a7a80; margin-top:2px; }
+  .debtor .amount{ font-size:19px; font-weight:800; color:var(--danger); margin-top:8px; }
+  .debtor textarea{
+    width:100%; margin-top:10px; border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; font-family:inherit; font-size:13px; resize:vertical; min-height:60px; color:var(--ink);
+  }
+  .debtor .actions{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .debtor .send-btn, .debtor .wa-btn{
+    display:inline-flex; align-items:center; gap:6px; background:var(--deep);
+    color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .debtor .wa-btn{ background:#25915a; }
+  .debtor .mark-btn{
+    background:#fff; color:var(--ok); border:1px solid var(--ok); padding:9px 12px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .debtor .emergency-btn{
+    display:inline-flex; align-items:center; gap:6px; background:var(--danger);
+    color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .empty{ text-align:center; color:#5a7a80; font-size:13px; padding:30px 0; }
+  .hidden{ display:none !important; }
+  .warn{ color:var(--danger); font-size:12px; margin-top:6px; }
+  .stat-mini{ font-size:11.5px; color:#5a7a80; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Mzinga Maji</div>
+  <h1 id="pageTitle">Wenye Deni — Ukumbusho wa SMS</h1>
+  <p id="pageSubtitle">Bandika (paste) data ya wateja moja kwa moja kutoka kwenye ripoti yako, chagua wenye deni, na tuma SMS ya ukumbusho.</p>
+  <div class="wave"></div>
+</header>
+
+<main>
+
+  <div class="sectionSwitch" style="display:flex; gap:8px; margin:-14px 0 14px;">
+    <button class="sectionBtn active" id="btnSectionDeni" style="flex:1; padding:11px 6px; border-radius:10px; border:none; font-weight:700; font-size:13px; cursor:pointer; background:#fff; color:var(--deep); box-shadow:0 4px 14px rgba(11,61,76,.15);">💰 Madeni</button>
+    <button class="sectionBtn" id="btnSectionMita" style="flex:1; padding:11px 6px; border-radius:10px; border:none; font-weight:700; font-size:13px; cursor:pointer; background:rgba(255,255,255,.5); color:var(--deep);">📏 Usomaji wa Mita</button>
+    <button class="sectionBtn" id="btnSectionMalipo" style="flex:1; padding:11px 6px; border-radius:10px; border:none; font-weight:700; font-size:13px; cursor:pointer; background:rgba(255,255,255,.5); color:var(--deep);">💳 Malipo</button>
+  </div>
+
+  <div id="section-madeni">
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" data-tab="paste">📋 Bandika Data</div>
+      <div class="tab" data-tab="csv">📁 Pakia CSV</div>
+      <div class="tab" data-tab="pdf">📄 Pakia PDF</div>
+    </div>
+
+    <div id="tab-paste">
+      <div class="note">
+        Nenda kwenye ripoti yako, <b>chagua jedwali zima</b> (majina, namba, madeni) kwa kidole/mouse, <b>copy</b>, kisha <b>bandika (paste)</b> hapa chini. Inaweza kuwa umenakili kutoka kwenye jedwali la wavuti au Excel.
+      </div>
+      <textarea id="pasteBox" placeholder="Bandika hapa... mfano:&#10;Abdallah salumu&#9;Mzinga B&#9;255789446244&#9;4000&#9;0&#9;4000&#9;2026-06-22"></textarea>
+      <div class="row">
+        <button class="btn" id="parseBtn">Soma Data</button>
+        <button class="btn secondary" id="clearPasteBtn">Futa</button>
+      </div>
+    </div>
+
+    <div id="tab-csv" class="hidden">
+      <div class="note">Pakia faili la CSV lililotolewa (exported) kutoka kwenye ripoti yako ya Mzinga Maji.</div>
+      <input type="file" id="csvFile" accept=".csv,.txt">
+    </div>
+
+    <div id="tab-pdf" class="hidden">
+      <div class="note">Pakia faili la PDF la ripoti yako ya wateja/madeni. Programu itasoma jedwali kutoka ndani ya PDF moja kwa moja kwa kutumia OCR (kusoma picha). Hii inahitaji <b>mtandao mzuri</b> mara ya kwanza (kupakua kisomaji), na inachukua sekunde kadhaa kwa kila ukurasa.</div>
+      <input type="file" id="pdfFile" accept="application/pdf">
+      <div id="pdfStatus" class="stat-mini" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="parseWarn" class="warn hidden"></div>
+  </div>
+
+  <div class="card" id="controlsCard" style="display:none">
+    <div class="total-bar">
+      <span id="statLabel">Jumla ya deni (waliochaguliwa)</span>
+      <b id="totalAmount"></b>
+    </div>
+
+    <div class="filterRow">
+      <label>Onyesha:</label>
+      <select id="filterMode">
+        <option value="debt_only">Wenye deni pekee (Debt &gt; 0)</option>
+        <option value="paid_only">Waliolipa kikamilifu (Debt = 0)</option>
+        <option value="all">Wote</option>
+      </select>
+      <label>Deni ≥</label>
+      <input type="number" id="minDebt" value="1" style="width:80px">
+      <button class="btn small secondary" id="applyFilterBtn">Chuja</button>
+    </div>
+
+    <div class="filterRow" style="border-top:1px dashed var(--line); padding-top:12px; margin-top:10px;">
+      <label>🏘️ Mtaa:</label>
+      <select id="streetSelect" style="flex:1; min-width:140px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
+        <option value="">-- Mitaa Yote --</option>
+      </select>
+      <button class="btn small secondary" id="viewStreetBtn">Ona Ripoti ya Mtaa</button>
+    </div>
+
+    <div id="debtSummaryCard" style="margin-top:12px; border-top:1px dashed var(--line); padding-top:12px;">
+      <div style="font-weight:700; color:var(--deep); font-size:13px; margin-bottom:8px;">📊 Muhtasari wa Madeni Yote</div>
+      <div class="filterRow" style="justify-content:space-between; background:var(--foam); border-radius:8px; padding:10px 12px; margin-bottom:6px;">
+        <span style="color:var(--ok); font-weight:700;">✅ Waliolipa kikamilifu</span>
+        <span id="summaryPaidCount" style="font-weight:700;"></span>
+      </div>
+      <div class="filterRow" style="justify-content:space-between; background:var(--foam); border-radius:8px; padding:10px 12px; margin-bottom:6px;">
+        <span style="color:var(--danger); font-weight:700;">⏳ Wasiolipa (wenye deni)</span>
+        <span id="summaryUnpaidCount" style="font-weight:700;"></span>
+      </div>
+      <div class="filterRow" style="justify-content:space-between; background:var(--foam); border-radius:8px; padding:10px 12px; margin-bottom:6px;">
+        <span>💰 Jumla ya bili zote (walizolipa)</span>
+        <span id="summaryPaidTotal" style="font-weight:700; color:var(--ok);"></span>
+      </div>
+      <div class="filterRow" style="justify-content:space-between; background:var(--foam); border-radius:8px; padding:10px 12px; margin-bottom:6px;">
+        <span>💸 Jumla ya bili zote (wasizolipa)</span>
+        <span id="summaryUnpaidTotal" style="font-weight:700; color:var(--danger);"></span>
+      </div>
+      <div class="total-bar" style="margin-top:6px;">
+        <span>🧾 JUMLA KUU YA MADENI</span>
+        <b id="summaryGrandTotal"></b>
+      </div>
+      <div id="summaryDebtorNames" class="note" style="margin-top:8px; max-height:160px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="msgTemplate">
+      <label>Kiolezo cha Ujumbe (kitatumika kwa kila mteja)</label>
+      <textarea id="template">Mzinga Maji: Habari {jina}, unadaiwa {deni} kwa huduma ya maji ({anwani}). {hali}</textarea>
+      <div class="placeholders">Tumia: <code>{jina}</code> <code>{deni}</code> <code>{anwani}</code> <code>{namba}</code> <code>{tarehe}</code> <code>{mwisho}</code> <code>{hali}</code> (hali inabadilika: kabla/leo/imepita)</div>
+      <div class="row">
+        <button class="btn small" id="applyTemplateBtn">Weka Ujumbe Huu Kwa Wote</button>
+      </div>
+    </div>
+
+    <div class="msgTemplate" style="border-top:1px dashed var(--line); padding-top:12px; margin-top:16px;">
+      <label style="color:var(--danger);">🚨 Ujumbe wa SMS ya Dharura (kwa mtu mmoja mmoja, haraka)</label>
+      <select id="emergencyReason" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; margin-bottom:8px; color:var(--ink); background:#fff;">
+        <option value="custom">-- Chagua aina ya tatizo (au andika mwenyewe chini) --</option>
+        <option value="umeme">Tatizo la Umeme</option>
+        <option value="barabara">Matengenezo ya Barabara</option>
+        <option value="miundombinu">Marekebisho ya Miundombinu ya Maji</option>
+        <option value="bomba">Bomba Limevuja/Limepasuka</option>
+        <option value="ukarabati">Ukarabati wa Dharura Unaoendelea</option>
+        <option value="unit_kupanda">Kupanda kwa Bei ya Unit</option>
+      </select>
+      <textarea id="emergencyTemplate">Mzinga Maji DHARURA: Habari {jina}, tafadhali wasiliana nasi HARAKA kuhusu huduma ya maji ({anwani}). Piga simu au jibu ujumbe huu mara moja. Asante.</textarea>
+      <div class="placeholders">Tumia: <code>{jina}</code> <code>{anwani}</code> <code>{namba}</code> <code>{deni}</code></div>
+    </div>
+  </div>
+
+  <script>
+  // Preset emergency-message templates the user can pick from, then still edit freely.
+  const EMERGENCY_PRESETS = {
+    umeme: "Mzinga Maji: Habari {jina}, kuna tatizo la umeme linaloathiri huduma ya maji katika eneo la {anwani}. Tunashughulikia tatizo hili na huduma itarejea hivi karibuni. Samahani kwa usumbufu.",
+    barabara: "Mzinga Maji: Habari {jina}, kuna matengenezo ya barabara yanayoendelea karibu na eneo la {anwani} ambayo yanaweza kuathiri upatikanaji wa huduma ya maji kwa muda. Tunaomba uvumilivu wako.",
+    miundombinu: "Mzinga Maji: Habari {jina}, tunafanya marekebisho ya miundombinu ya maji katika eneo la {anwani}. Huduma inaweza kusitishwa kwa muda mfupi. Tutarejesha huduma haraka iwezekanavyo. Asante kwa uelewa wako.",
+    bomba: "Mzinga Maji DHARURA: Habari {jina}, kumetokea bomba kuvuja/kupasuka karibu na eneo la {anwani}. Timu yetu inaelekea eneo hilo. Huduma ya maji inaweza kukatika kwa muda. Samahani kwa usumbufu.",
+    ukarabati: "Mzinga Maji: Habari {jina}, ukarabati wa dharura unaendelea kwenye mfumo wa maji unaohudumia eneo la {anwani}. Tunatarajia kukamilisha kazi hii haraka na kurejesha huduma. Asante kwa subira yako.",
+    unit_kupanda: "Mzinga Maji: Habari {jina}, tunapenda kukujulisha kuwa bei ya unit ya maji imepanda kuanzia mwezi huu kutokana na mabadiliko ya gharama za uzalishaji. Tunaomba uelewa wako. Kwa maswali, wasiliana nasi."
+  };
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const select = document.getElementById('emergencyReason');
+    const textarea = document.getElementById('emergencyTemplate');
+    if(select && textarea){
+      select.addEventListener('change', ()=>{
+        const key = select.value;
+        if(EMERGENCY_PRESETS[key]){
+          textarea.value = EMERGENCY_PRESETS[key];
+        }
+      });
+    }
+  });
+  </script>
+
+  <div class="card" id="bulkCard" style="display:none">
+    <div class="note">
+      <b>Tuma SMS kwa Wote mara moja:</b> Bonyeza kitufe hapa chini — kila SMS itafunguliwa kwa zamu (kimoja baada ya kingine) ili uweze kubonyeza "Tuma" haraka bila kurudi kwenye orodha. Weka muda kidogo kati ya kila moja ili simu yako iweze kufungua app ya SMS.
+    </div>
+    <div class="row">
+      <button class="btn" id="bulkSendBtn">📱 Tuma kwa Wote (SMS)</button>
+      <button class="btn secondary" id="stopBulkBtn" style="display:none">⏹ Simamisha</button>
+    </div>
+    <div id="bulkProgress" class="stat-mini" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card" id="storageCard">
+    <div class="note" style="margin-bottom:8px;">
+      <b>Hifadhi ya kudumu:</b> Wateja wote wanaosomwa huhifadhiwa kwenye kifaa hiki, hivyo hawapotei baada ya kufunga programu. Ukisoma data mpya, itaongezwa (kuunganishwa) na iliyopo — si kufutwa.
+    </div>
+    <div class="row">
+      <button class="btn secondary small" id="clearStorageBtn">🗑 Futa Hifadhi Yote</button>
+      <button class="btn secondary small" id="findDuplicatesBtn">🧹 Angalia Makosa/Nakala</button>
+      <button class="btn small" id="autoFixDuplicatesBtn" style="background:var(--sand); border-color:var(--sand);">⚡ Safisha Zote Kiotomatiki</button>
+      <span class="stat-mini" id="storageInfo" style="align-self:center;"></span>
+    </div>
+  </div>
+
+  <div class="card" id="duplicatesCard" style="display:none;">
+    <div class="results-head">
+      <h2>🧹 Ukaguzi wa Makosa/Nakala</h2>
+      <button class="btn small secondary" id="duplicatesCloseBtn">Funga</button>
+    </div>
+    <div id="duplicatesSummary" style="margin:10px 0;"></div>
+    <div id="duplicatesList"></div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none">
+    <input type="text" class="search" id="searchBox" placeholder="Tafuta jina au namba...">
+    <div class="results-head">
+      <h2>Wenye Deni</h2>
+      <span id="countLabel"></span>
+    </div>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn small secondary" id="printDebtsBtn">🖨️ Print Ripoti ya Madeni</button>
+    </div>
+    <div id="debtorList"></div>
+  </div>
+
+  </div><!-- /section-madeni -->
+
+  <div id="section-mita" class="hidden">
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-mtab="register">➕ Sajili Mteja</div>
+        <div class="tab" data-mtab="bill">🧾 Weka Bili</div>
+        <div class="tab" data-mtab="bulkpdf">📄 Pakia PDF (Wote)</div>
+      </div>
+
+      <div id="mtab-register">
+        <div class="note">
+          Sajili mteja mmoja mmoja: weka <b>Usomaji wa Awali (Initial Unit)</b> na <b>Bei kwa Unit</b> yake. Hivi vitahifadhiwa kudumu na havitabadilika tena hata ukiweka bili mpya baadaye.
+        </div>
+        <input type="text" id="regName" placeholder="Jina la mteja">
+        <input type="text" id="regAddress" placeholder="Mtaa/Anwani" style="margin-top:8px;">
+        <input type="text" id="regPhone" placeholder="Namba ya simu (mfano 0712345678)" style="margin-top:8px;">
+        <input type="text" id="regMeterNo" placeholder="Namba ya mita (hiari)" style="margin-top:8px;">
+        <div class="row" style="margin-top:8px; gap:8px;">
+          <input type="number" id="regInitialUnit" placeholder="Usomaji wa Awali (unit)" style="flex:1;">
+          <input type="number" id="regPricePerUnit" placeholder="Bei kwa Unit (TZS)" style="flex:1;">
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="regSaveBtn">Sajili Mteja</button>
+        </div>
+      </div>
+
+      <div id="mtab-bulkpdf" class="hidden">
+        <div class="note">
+          Pakia PDF ya ripoti ya wateja (jina, mtaa, namba, bili) — mfumo utawasoma WOTE kiotomatiki na kuwahifadhi kama wateja wa Usomaji wa Mita. Kwa kila mmoja utahitaji tu kuongeza <b>Usomaji wa Awali</b> na <b>Bei kwa Unit</b> baadaye (kwenye orodha chini) — hazitaguswa tena baada ya hapo.
+        </div>
+        <input type="file" id="meterBulkPdfFile" accept="application/pdf">
+        <div id="meterBulkPdfStatus" class="stat-mini" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="mtab-bill" class="hidden">
+        <div class="note">
+          <b>📄 Pakia PDF ya Bili (Wateja Wengi):</b> Pakia ripoti ya bili za mwezi huu (jina, namba, bili, paid). Mfumo utatambua kila mteja kwa namba ya simu, na utaweka bili yake kiotomatiki. <b>Bili za mwezi/mwaka ambao tayari umeshawekwa kwa mteja huyo hazitakubaliwa (hazina nakala mbili).</b> Deni la nyuma halitoki hapa — linatoka kwenye "💰 Madeni".
+        </div>
+        <input type="file" id="billsPdfFile" accept="application/pdf">
+        <div id="billsPdfStatus" class="stat-mini" style="margin-top:8px;"></div>
+        <div id="billsPdfResults" style="margin-top:12px;"></div>
+
+        <div class="note" style="margin-top:16px; border-top:1px dashed var(--line); padding-top:12px;">
+          Chagua mteja, weka usomaji wa bili ya mwezi huu (TZS) ili kuendeleza usomaji wa mita (unit). <b>Deni la nyuma la mteja halitoki hapa</b> — linatoka moja kwa moja kwenye kipengele cha "💰 Madeni" kulingana na alichowekwa pale.
+        </div>
+        <select id="billCustomerSelect" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
+          <option value="">-- Chagua Mteja --</option>
+        </select>
+        <div class="row" style="margin-top:8px; gap:8px;">
+          <input type="number" id="billAmount" placeholder="Kiasi cha Bili (TZS)" style="flex:1;">
+          <input type="number" id="billPaid" placeholder="Kiasi Kilicholipwa (TZS)" style="flex:1;">
+        </div>
+        <input type="text" id="billDate" placeholder="Tarehe (YYYY-MM-DD), au acha wazi kwa leo" style="margin-top:8px;">
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="billSaveBtn">Weka Bili</button>
+        </div>
+        <div id="billPreview" class="note" style="margin-top:10px; display:none;"></div>
+      </div>
+
+      <div id="meterParseWarn" class="warn hidden"></div>
+    </div>
+
+    <div class="card" id="meterControlsCard" style="display:none">
+      <div class="total-bar">
+        <span>Jumla ya matumizi ya maji (m³)</span>
+        <b id="meterTotalUnits"></b>
+      </div>
+      <div class="filterRow">
+        <label>🏘️ Mtaa:</label>
+        <select id="meterStreetSelect" style="flex:1; min-width:140px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
+          <option value="">-- Mitaa Yote --</option>
+        </select>
+        <button class="btn small secondary" id="meterViewStreetBtn">Chuja</button>
+      </div>
+      <div class="msgTemplate">
+        <label>Kiolezo cha Ujumbe wa Usomaji wa Mita</label>
+        <textarea id="meterTemplate">Mzinga Maji: Habari {jina}, mita yako (Na. {mita}) tarehe {tarehe}. {hali}</textarea>
+        <div class="placeholders">Tumia: <code>{jina}</code> <code>{anwani}</code> <code>{namba}</code> <code>{mita}</code> <code>{uliopita}</code> <code>{sasa}</code> <code>{matumizi}</code> <code>{tarehe}</code> <code>{bili}</code> <code>{paid}</code> <code>{deni}</code> <code>{jumla}</code> <code>{hali}</code> (hali = "unit X→Y, bili ya sasa, deni la nyuma, na jumla")</div>
+      </div>
+    </div>
+
+    <div class="card" id="meterStorageCard">
+      <div class="note" style="margin-bottom:8px;">
+        <b>Hifadhi ya kudumu:</b> Rekodi za usomaji wa mita huhifadhiwa kwenye kifaa hiki, hazipotei baada ya kufunga programu.
+      </div>
+      <div class="row">
+        <button class="btn secondary small" id="meterClearStorageBtn">🗑 Futa Hifadhi ya Mita</button>
+        <button class="btn small" id="meterSafeCheckBtn" style="background:var(--ok); border-color:var(--ok);">🔒 Salama</button>
+        <span class="stat-mini" id="meterStorageInfo" style="align-self:center;"></span>
+      </div>
+    </div>
+
+    <div class="card" id="meterSafeCard" style="display:none;">
+      <div class="results-head">
+        <h2>🔒 Uthibitisho wa Hifadhi Salama</h2>
+        <button class="btn small secondary" id="meterSafeCloseBtn">Funga</button>
+      </div>
+      <div id="meterSafeSummary" style="margin:10px 0;"></div>
+      <input type="text" class="search" id="meterSafeSearchBox" placeholder="Tafuta jina, mtaa au namba...">
+      <div id="meterSafeList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="allCustomersCard" style="display:none">
+      <div class="results-head">
+        <h2>📇 Wateja Wote Waliohifadhiwa</h2>
+        <span id="allCustomersCountLabel"></span>
+      </div>
+      <input type="text" class="search" id="allCustomersSearchBox" placeholder="Tafuta jina, mtaa au namba...">
+      <div id="allCustomersList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="meterResultsCard" style="display:none">
+      <input type="text" class="search" id="meterSearchBox" placeholder="Tafuta jina au namba...">
+      <div class="results-head">
+        <h2>Usomaji wa Mita</h2>
+        <span id="meterCountLabel"></span>
+      </div>
+      <div id="meterList"></div>
+    </div>
+
+  </div><!-- /section-mita -->
+
+  <div id="section-malipo" class="hidden">
+
+    <div class="card">
+      <div class="note">
+        Pakia PDF ya ripoti ya malipo (muundo sawa na Madeni: Jina, Anwani, Namba, Bill, Paid, Debt, Tarehe). Mfumo utasoma kiasi walicholipa kila mteja; kama mteja amelipa mara nyingi kwenye safu tofauti za PDF (mfano miezi tofauti), <b>malipo yake yote yatajumlishwa kuwa kiasi kimoja</b>, kisha ujumbe wa asante/uthibitisho utaandaliwa tayari kutumwa.
+      </div>
+      <input type="file" id="paymentsPdfFile" accept="application/pdf">
+      <div id="paymentsPdfStatus" class="stat-mini" style="margin-top:8px;"></div>
+      <div id="paymentsParseWarn" class="warn hidden"></div>
+    </div>
+
+    <div class="card" id="paymentsControlsCard" style="display:none">
+      <div class="total-bar">
+        <span>Jumla ya malipo yote</span>
+        <b id="paymentsTotalAmount"></b>
+      </div>
+      <div class="msgTemplate">
+        <label>Kiolezo cha Ujumbe wa Malipo</label>
+        <textarea id="paymentsTemplate">Mzinga Maji: Habari {jina}, tumepokea malipo yako ya {kiasi} ({anwani}). Asante sana kwa malipo yako na ushirikiano wako. Mzinga Maji.</textarea>
+        <div class="placeholders">Tumia: <code>{jina}</code> <code>{kiasi}</code> <code>{anwani}</code> <code>{namba}</code> <code>{tarehe}</code></div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn small" id="paymentsApplyTemplateBtn">Weka Ujumbe Huu Kwa Wote</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="paymentsStorageCard">
+      <div class="note" style="margin-bottom:8px;">
+        <b>Hifadhi ya kudumu:</b> Rekodi za malipo huhifadhiwa kwenye kifaa hiki, hazipotei baada ya kufunga programu.
+      </div>
+      <div class="row">
+        <button class="btn secondary small" id="paymentsClearStorageBtn">🗑 Futa Hifadhi ya Malipo</button>
+        <span class="stat-mini" id="paymentsStorageInfo" style="align-self:center;"></span>
+      </div>
+    </div>
+
+    <div class="card" id="paymentsResultsCard" style="display:none">
+      <input type="text" class="search" id="paymentsSearchBox" placeholder="Tafuta jina au namba...">
+      <div class="results-head">
+        <h2>Waliolipa</h2>
+        <span id="paymentsCountLabel"></span>
+      </div>
+      <div id="paymentsList"></div>
+    </div>
+
+  </div><!-- /section-malipo -->
+
+</main>
+
+<script>
+let allRows = [];       // raw parsed rows: {name, address, phone, bill, paid, debt, date}
+let filtered = [];      // currently displayed subset
+
+if(typeof pdfjsLib !== 'undefined'){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// ---------- Persistent storage (localStorage) ----------
+const STORAGE_KEY = 'mzingaMaji_wakopaji_v1';
+const SENT_KEY = 'mzingaMaji_waliotumiwa_v1';
+
+function loadFromStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function saveToStorage(rows){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); }catch(e){}
+}
+function loadSentSet(){
+  try{
+    const raw = localStorage.getItem(SENT_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  }catch(e){ return new Set(); }
+}
+function saveSentSet(set){
+  try{ localStorage.setItem(SENT_KEY, JSON.stringify(Array.from(set))); }catch(e){}
+}
+const sentSet = loadSentSet();
+
+// Merge newly-parsed rows into the persistent store, keyed by phone (fallback name).
+// Existing debtors are updated (latest bill/paid/debt/date); new ones are appended.
+// Nothing is ever silently deleted here -- this is what keeps "wakopi wote wahifadhiwe".
+function mergeIntoStorage(newRows){
+  const existing = loadFromStorage();
+  const map = new Map(existing.map(r => [r.phone || r.name, r]));
+  for(const r of newRows){
+    const key = r.phone || r.name;
+    map.set(key, r); // latest read overwrites that customer's figures, but the customer itself stays in the list
+  }
+  const merged = Array.from(map.values());
+  saveToStorage(merged);
+  return merged;
+}
+
+function updateStorageInfo(){
+  const el = document.getElementById('storageInfo');
+  if(!el) return;
+  const stored = loadFromStorage();
+  el.textContent = stored.length ? `Wateja waliohifadhiwa: ${stored.length}` : 'Hakuna data iliyohifadhiwa bado.';
+}
+
+// ---------- Meter reading storage (separate dataset from debts) ----------
+const METER_STORAGE_KEY = 'mzingaMaji_usomajiMita_v1';
+let allMeterRows = [];
+let filteredMeter = [];
+
+function loadMeterFromStorage(){
+  try{
+    const raw = localStorage.getItem(METER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function saveMeterToStorage(rows){
+  try{ localStorage.setItem(METER_STORAGE_KEY, JSON.stringify(rows)); }catch(e){}
+}
+function updateMeterStorageInfo(){
+  const el = document.getElementById('meterStorageInfo');
+  if(!el) return;
+  const stored = loadMeterFromStorage();
+  el.textContent = stored.length ? `Rekodi za mita zilizohifadhiwa: ${stored.length}` : 'Hakuna data ya mita iliyohifadhiwa bado.';
+  renderAllCustomersList();
+}
+
+// ---------- Kadi ya "Wateja Wote Waliohifadhiwa": names+search, not just a count ----------
+function renderAllCustomersList(filterText){
+  const card = document.getElementById('allCustomersCard');
+  const listEl = document.getElementById('allCustomersList');
+  const countEl = document.getElementById('allCustomersCountLabel');
+  if(!card || !listEl) return;
+  const stored = loadMeterFromStorage();
+  if(!stored.length){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const q = (filterText||'').trim().toLowerCase();
+  const filtered = q ? stored.filter(c =>
+    (c.name||'').toLowerCase().includes(q) ||
+    (c.address||'').toLowerCase().includes(q) ||
+    (c.phone||'').includes(q)
+  ) : stored;
+
+  countEl.textContent = filtered.length + ' / ' + stored.length + ' wateja';
+
+  if(!filtered.length){
+    listEl.innerHTML = '<div class="empty">Hakuna mteja anayelingana na utafutaji.</div>';
+    return;
+  }
+
+  const sorted = filtered.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  listEl.innerHTML = sorted.map(c => {
+    const backDebt = getBackDebtFromMadeni(c);
+    const statusDot = !c.initialUnitSet
+      ? `<span style="color:var(--sand); font-weight:700;">⏳ Bado hajawekewa Initial Unit</span>`
+      : (backDebt > 0
+          ? `<span style="color:var(--danger); font-weight:700;">${formatTZS(backDebt)} deni</span>`
+          : `<span style="color:var(--ok); font-weight:700;">Salama</span>`);
+    return `
+      <div class="billRow" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px;">
+        <div>
+          <div style="font-weight:700; color:var(--deep);">${c.name}</div>
+          <div style="color:#5a7a80; font-size:12px;">${c.phone||''} ${c.address ? '· '+c.address : ''}</div>
+        </div>
+        <div style="text-align:right;">${statusDot}</div>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('allCustomersSearchBox') && document.getElementById('allCustomersSearchBox').addEventListener('input', (e)=>{
+  renderAllCustomersList(e.target.value);
+});
+
+// ---------- "🔒 Salama": on-demand confirmation that every registered customer's ----------
+// Initial Unit + data is actually saved in storage. This re-reads directly from
+// localStorage (not from the in-memory allMeterRows) so it's a true verification,
+// not just a reflection of whatever is currently loaded in the page.
+function renderMeterSafeCheck(filterText){
+  const summaryEl = document.getElementById('meterSafeSummary');
+  const listEl = document.getElementById('meterSafeList');
+  const stored = loadMeterFromStorage().filter(c => c.initialUnitSet); // only customers with Initial Unit set
+
+  summaryEl.innerHTML = `
+    <div class="total-bar" style="margin-bottom:8px;">
+      <span>✅ Wateja wenye Initial Unit iliyohifadhiwa salama</span>
+      <b>${stored.length}</b>
+    </div>
+  `;
+
+  const q = (filterText||'').trim().toLowerCase();
+  const filtered = q ? stored.filter(c =>
+    (c.name||'').toLowerCase().includes(q) ||
+    (c.address||'').toLowerCase().includes(q) ||
+    (c.phone||'').includes(q)
+  ) : stored;
+
+  if(!filtered.length){
+    listEl.innerHTML = '<div class="empty">Hakuna mteja anayelingana na utafutaji.</div>';
+    return;
+  }
+
+  const tpl = document.getElementById('meterTemplate').value;
+  const sorted = filtered.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  listEl.innerHTML = sorted.map((c, idx) => {
+    const msgId = 'safe_msg_'+idx;
+    const historyId = 'safe_hist_'+idx;
+    const msg = fillMeterTemplate(tpl, c);
+    const lastBillC = customerLastBill(c);
+    const billsHtml = (c.bills||[]).slice().reverse().map(b => `
+      <div class="billRow" style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:12.5px;">
+        <span>${b.date}: ${formatTZS(b.amount)} (unit ${b.readingFrom}→${b.readingTo})</span>
+        <button class="safe-delete-bill-btn" data-custid="${c.id}" data-billid="${b.id}" style="background:none; border:1px solid var(--danger); color:var(--danger); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Futa</button>
+      </div>`).join('') || '<div style="font-size:12.5px; color:#5a7a80;">Bado hakuna bili.</div>';
+    return `
+    <div class="debtor" style="margin-bottom:10px;">
+      <div class="name">✅ ${c.name}</div>
+      <div class="meta">${c.phone||''} ${c.address ? '· '+c.address : ''}</div>
+      <div class="meta">Awali: ${c.initialUnit} unit · Bei: ${formatTZS(c.pricePerUnit)}/unit · Sasa: ${c.currentReading} unit</div>
+      <textarea id="${msgId}">${msg}</textarea>
+      <div class="actions">
+        <button class="safe-send-btn" data-phone="${c.phone}" data-msgid="${msgId}">📱 SMS</button>
+        <button class="safe-wa-btn" data-phone="${c.phone}" data-msgid="${msgId}">💬 WhatsApp</button>
+        <button class="safe-emergency-btn" data-id="${c.id}" style="background:var(--danger); color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">🚨 Dharura</button>
+        ${lastBillC ? `<button class="safe-delete-last-bill-btn" data-custid="${c.id}" style="background:#fff; border:1px solid var(--danger); color:var(--danger); border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">↩️ Futa Bili ya Mwisho</button>` : ''}
+        <button class="safe-toggle-history-btn" data-target="${historyId}" style="background:#fff; border:1px solid var(--line); color:var(--deep); border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">📜 Historia ya Bili</button>
+      </div>
+      <div id="${historyId}" class="hidden" style="margin-top:10px; background:var(--foam); border-radius:8px; padding:8px 10px;">${billsHtml}</div>
+    </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('.safe-toggle-history-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.getAttribute('data-target')).classList.toggle('hidden');
+    });
+  });
+  listEl.querySelectorAll('.safe-delete-last-bill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const custId = btn.getAttribute('data-custid');
+      if(!confirm('Futa bili ya mwisho ya mteja huyu? Usomaji wa unit utarudi nyuma kiotomatiki.')) return;
+      const ok = deleteLastBill(custId);
+      if(!ok){ alert('Haikuweza kufuta bili.'); return; }
+      allMeterRows = loadMeterFromStorage();
+      updateMeterStorageInfo();
+      renderMeterSafeCheck(document.getElementById('meterSafeSearchBox').value);
+      applyMeterFilter();
+    });
+  });
+  listEl.querySelectorAll('.safe-delete-bill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const custId = btn.getAttribute('data-custid');
+      const billId = btn.getAttribute('data-billid');
+      if(!confirm('Futa bili hii mahususi? Kama ni bili ya mwisho, usomaji wa unit utarudi nyuma kiotomatiki.')) return;
+      const ok = deleteBill(custId, billId);
+      if(!ok){ alert('Haikuweza kufuta bili.'); return; }
+      allMeterRows = loadMeterFromStorage();
+      updateMeterStorageInfo();
+      renderMeterSafeCheck(document.getElementById('meterSafeSearchBox').value);
+      applyMeterFilter();
+    });
+  });
+
+  listEl.querySelectorAll('.safe-send-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+  listEl.querySelectorAll('.safe-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone').replace('+','');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+  listEl.querySelectorAll('.safe-emergency-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const stored = loadMeterFromStorage();
+      const d = stored.find(r => r.id === id);
+      if(!d || !d.phone){ alert('Namba ya simu haikutambulika.'); return; }
+      const msg = fillEmergencyTemplateForMeterCustomer(d);
+      window.location.href = `sms:${d.phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+}
+
+document.getElementById('meterSafeCheckBtn').addEventListener('click', ()=>{
+  document.getElementById('meterSafeCard').style.display = 'block';
+  document.getElementById('meterSafeSearchBox').value = '';
+  renderMeterSafeCheck();
+  document.getElementById('meterSafeCard').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+document.getElementById('meterSafeCloseBtn').addEventListener('click', ()=>{
+  document.getElementById('meterSafeCard').style.display = 'none';
+});
+document.getElementById('meterSafeSearchBox').addEventListener('input', (e)=>{
+  renderMeterSafeCheck(e.target.value);
+});
+
+// ---------- Mwisho wa malipo (tarehe 10 ya mwezi husika) ----------
+// Hii ni tarehe 10 ya MWEZI WA SASA daima -- haisogei kwenda mwezi ujao hata
+// baada ya kupita, kwa sababu tunahitaji kujua kama tumeipita ili tubadilishe ujumbe.
+function getDeadlineDate(){
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 10);
+}
+function formatDeadline(){
+  const d = getDeadlineDate();
+  const months = ['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'];
+  return `10 ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// Idadi ya siku kati ya leo na tarehe 10 (chanya = bado kuna siku, 0 = leo, hasi = imepita)
+function daysUntilDeadline(){
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const deadline = getDeadlineDate();
+  const diffMs = deadline - today;
+  return Math.round(diffMs / (1000*60*60*24));
+}
+
+// Ujumbe unaobadilika kutegemea siku ya leo dhidi ya tarehe 10:
+//  - bado kuna siku kadhaa: kumbusho la kawaida
+//  - leo ni tarehe 10: onyo kali - leo ndio siku ya mwisho
+//  - imepita tarehe 10: onyo kali zaidi - amechelewa, hatari ya kukatiwa maji
+// Ujumbe unaobadilika kutegemea SIKU (kabla/leo/imepita) NA KIASI cha deni:
+//  - Deni chini ya 3000: lugha ya kielimu/ya upole, inayomweleza mteja kwa nini
+//    kulipa kwa wakati ni muhimu, bila vitisho vya kukatiwa maji.
+//  - Deni 3000 na kuendelea: onyo kali zaidi kama ilivyokuwa awali.
+const MKALI_THRESHOLD = 3000;
+
+function paymentStatusMessage(debt){
+  const days = daysUntilDeadline();
+  const isSmallDebt = (debt !== undefined && debt < MKALI_THRESHOLD);
+
+  if(isSmallDebt){
+    // Lugha ya kielimu: inaeleza umuhimu wa kulipa kwa wakati, bila vitisho.
+    if(days > 0){
+      return `Kulipa kabla ya tarehe ${formatDeadline()} kunatusaidia kuendelea kukuhudumia bila usumbufu na kuepusha malimbikizo ya deni. Asante kwa ushirikiano wako.`;
+    } else if(days === 0){
+      return `Leo ni tarehe ${formatDeadline()}, siku ya mwisho ya malipo ya mwezi huu. Tafadhali jitahidi kulipa leo ili kuepuka deni kuongezeka mwezi ujao.`;
+    } else {
+      const lateDays = Math.abs(days);
+      return `Tarehe ya malipo (${formatDeadline()}) imepita kwa siku ${lateDays}. Deni dogo likiachwa bila kulipwa huongezeka kila mwezi -- tafadhali lipa mapema iwezekanavyo ili kuepuka malimbikizo. Asante.`;
+    }
+  }
+
+  // Deni kubwa (3000+): onyo kali zaidi.
+  if(days > 0){
+    return `Lipa kabla ya tarehe ${formatDeadline()} (zimebaki siku ${days}) ili kuepuka usumbufu.`;
+  } else if(days === 0){
+    return `LEO NDIO SIKU YA MWISHO YA MALIPO (${formatDeadline()}). Lipa HARAKA leo ili kuepuka kukatiwa maji.`;
+  } else {
+    const lateDays = Math.abs(days);
+    return `Tarehe ya mwisho ya malipo (${formatDeadline()}) IMESHAPITA kwa siku ${lateDays}. Timu ipo mtaani ikikata maji kwa wasiolipa -- LIPA SASA HIVI kabla haujafikiwa.`;
+  }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-paste').classList.toggle('hidden', t.dataset.tab!=='paste');
+    document.getElementById('tab-csv').classList.toggle('hidden', t.dataset.tab!=='csv');
+    document.getElementById('tab-pdf').classList.toggle('hidden', t.dataset.tab!=='pdf');
+  });
+});
+
+// ---------- Helpers ----------
+function normalizePhone(raw){
+  if(!raw) return '';
+  let p = String(raw).replace(/[^\d+]/g,'');
+  if(p.startsWith('+255')) return p;
+  if(p.startsWith('255')) return '+'+p;
+  if(p.startsWith('0')) return '+255'+p.slice(1);
+  if(p.length === 9) return '+255'+p;
+  return p;
+}
+function toNumber(v){
+  if(v===undefined||v===null) return 0;
+  const n = Number(String(v).replace(/[^\d.-]/g,''));
+  return isNaN(n) ? 0 : n;
+}
+function formatTZS(n){ return 'TZS ' + Number(n).toLocaleString('en-US'); }
+
+// Split a pasted block into rows/cols. Handles tab-separated (from web tables/Excel)
+// and falls back to multi-space splitting.
+function splitLine(line){
+  if(line.includes('\t')) return line.split('\t').map(s=>s.trim());
+  // fallback: 2+ spaces as separator
+  return line.split(/\s{2,}/).map(s=>s.trim());
+}
+
+function parseRawText(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0);
+  const rows = [];
+  let skippedHeader = 0;
+  for(const line of lines){
+    const cols = splitLine(line);
+    if(cols.length < 3) continue;
+    // Try to detect header rows
+    const lower = cols.join(' ').toLowerCase();
+    if(lower.includes('name') && lower.includes('contact')){ skippedHeader++; continue; }
+    if(lower.includes('jina') && lower.includes('namba')){ skippedHeader++; continue; }
+
+    // Expected shape (from Mzinga Maji report): Name, Address, Contact, Bill, Paid, Debt, Bill Date
+    // But be flexible: find phone-like column, and numeric columns.
+    let name='', address='', phone='', bill=0, paid=0, debt=0, date='';
+
+    // find phone column (contains 9-13 digits)
+    let phoneIdx = cols.findIndex(c => /^\+?\d{9,13}$/.test(c.replace(/\s/g,'')));
+    if(phoneIdx === -1) phoneIdx = cols.findIndex(c => /\d{9,}/.test(c));
+
+    if(phoneIdx > -1){
+      name = cols[0] || '';
+      phone = cols[phoneIdx];
+      // numeric columns after phone
+      const numericAfter = cols.slice(phoneIdx+1).map(toNumber);
+      const dateAfter = cols.find(c => /\d{4}-\d{2}-\d{2}/.test(c));
+      // address is likely the column right before phone (if not name itself)
+      if(phoneIdx >= 2) address = cols[phoneIdx-1];
+
+      if(numericAfter.length >= 3){
+        bill = numericAfter[0]; paid = numericAfter[1]; debt = numericAfter[2];
+      } else if(numericAfter.length === 2){
+        bill = numericAfter[0]; debt = numericAfter[1];
+      } else if(numericAfter.length === 1){
+        debt = numericAfter[0];
+      }
+      date = dateAfter || '';
+    } else {
+      // no clear phone found; skip row but keep for manual review
+      continue;
+    }
+
+    rows.push({
+      name: name || '(Jina halijulikani)',
+      address: address || '',
+      phone: normalizePhone(phone),
+      bill, paid, debt,
+      date
+    });
+  }
+  return { rows, skippedHeader };
+}
+
+function parseCSV(text){
+  // simple CSV parser (handles quoted commas minimally)
+  const lines = text.split(/\r?\n/).filter(l=>l.trim().length>0);
+  if(!lines.length) return { rows: [] };
+  const headerLine = lines[0].toLowerCase();
+  const delim = headerLine.includes(';') && !headerLine.includes(',') ? ';' : ',';
+  const headers = lines[0].split(delim).map(h=>h.trim().toLowerCase());
+
+  const idx = {
+    name: headers.findIndex(h=>h.includes('name')||h.includes('jina')),
+    address: headers.findIndex(h=>h.includes('address')||h.includes('anwani')),
+    phone: headers.findIndex(h=>h.includes('contact')||h.includes('phone')||h.includes('namba')),
+    bill: headers.findIndex(h=>h==='bill'),
+    paid: headers.findIndex(h=>h==='paid'),
+    debt: headers.findIndex(h=>h.includes('debt')||h.includes('deni')),
+    date: headers.findIndex(h=>h.includes('date')||h.includes('tarehe'))
+  };
+
+  const rows = [];
+  for(let i=1;i<lines.length;i++){
+    const cols = lines[i].split(delim).map(c=>c.trim().replace(/^"|"$/g,''));
+    if(cols.length < 2) continue;
+    rows.push({
+      name: idx.name>-1 ? cols[idx.name] : cols[0],
+      address: idx.address>-1 ? cols[idx.address] : '',
+      phone: normalizePhone(idx.phone>-1 ? cols[idx.phone] : ''),
+      bill: idx.bill>-1 ? toNumber(cols[idx.bill]) : 0,
+      paid: idx.paid>-1 ? toNumber(cols[idx.paid]) : 0,
+      debt: idx.debt>-1 ? toNumber(cols[idx.debt]) : 0,
+      date: idx.date>-1 ? cols[idx.date] : ''
+    });
+  }
+  return { rows };
+}
+
+// Aggregate rows by phone number (a customer may have multiple bill entries across dates)
+function aggregateByPhone(rows){
+  const map = new Map();
+  for(const r of rows){
+    const key = r.phone || r.name;
+    if(!map.has(key)){
+      map.set(key, { name:r.name, address:r.address, phone:r.phone, bill:0, paid:0, debt:0, lastDate:r.date, sourceRows:[] });
+    }
+    const agg = map.get(key);
+    agg.bill += r.bill;
+    agg.paid += r.paid;
+    agg.debt += r.debt;
+    agg.sourceRows.push({ bill:r.bill, paid:r.paid, debt:r.debt, date:r.date }); // keep the raw per-row reading for later auditing
+    if(r.date && (!agg.lastDate || r.date > agg.lastDate)) agg.lastDate = r.date;
+    if(r.address && !agg.address) agg.address = r.address;
+  }
+  return Array.from(map.values());
+}
+
+// ---------- Meter reading: register-once + bill-many-times model ----------
+// A customer record is created ONCE with a permanent initialUnit + pricePerUnit.
+// Every subsequent bill amount is converted to units (bill / pricePerUnit), added
+// on top of the customer's running currentReading, and logged as a bill entry with
+// its own paid/debt. The initialUnit itself is never touched again after registration.
+
+function newCustomerId(){
+  return 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+}
+
+function registerMeterCustomer({ name, address, phone, meterNo, initialUnit, pricePerUnit }){
+  const stored = loadMeterFromStorage();
+  const customer = {
+    id: newCustomerId(),
+    name: name.trim(),
+    address: (address||'').trim(),
+    phone: normalizePhone(phone),
+    meterNo: (meterNo||'').trim(),
+    initialUnit: toNumber(initialUnit),      // PERMANENT -- never changes after this
+    pricePerUnit: toNumber(pricePerUnit) || 1, // avoid divide-by-zero
+    currentReading: toNumber(initialUnit),   // starts equal to initialUnit, grows with each bill
+    initialUnitSet: (toNumber(initialUnit) > 0 || toNumber(pricePerUnit) > 0), // locks the fields once set
+    bills: []                                 // history of {amount, paid, debt, units, readingFrom, readingTo, date}
+  };
+  stored.push(customer);
+  saveMeterToStorage(stored);
+  return customer;
+}
+
+// Bulk-import customers from a debts-style PDF (name/address/phone/bill/paid/debt/date).
+// Each becomes a meter customer with initialUnit=0 and pricePerUnit=0 -- left for the
+// user to fill in once, per customer, from the list. Existing customers (matched by
+// phone) are NOT duplicated or overwritten, so re-importing the same PDF is safe.
+function bulkRegisterMeterCustomersFromDebtRows(debtRows){
+  const stored = loadMeterFromStorage();
+  const existingPhones = new Set(stored.map(c => c.phone));
+  let added = 0;
+  for(const r of debtRows){
+    const phone = normalizePhone(r.phone);
+    if(phone && existingPhones.has(phone)) continue; // already registered, skip
+    const customer = {
+      id: newCustomerId(),
+      name: r.name || '(Jina halijulikani)',
+      address: r.address || '',
+      phone,
+      meterNo: '',
+      initialUnit: 0,
+      pricePerUnit: 0,
+      currentReading: 0,
+      initialUnitSet: false, // still needs the user to fill this in once
+      bills: []
+    };
+    stored.push(customer);
+    if(phone) existingPhones.add(phone);
+    added++;
+  }
+  saveMeterToStorage(stored);
+  return added;
+}
+
+// Set the permanent initialUnit + pricePerUnit for a customer who was bulk-imported
+// (and therefore has initialUnitSet=false). Refuses silently once already set, so
+// the values entered once can never be overwritten by mistake -- matching the
+// requirement that a customer's starting point never disappears/resets.
+function setInitialUnitOnce(customerId, { initialUnit, pricePerUnit, meterNo }){
+  const stored = loadMeterFromStorage();
+  const customer = stored.find(c => c.id === customerId);
+  if(!customer || customer.initialUnitSet) return false;
+  customer.initialUnit = toNumber(initialUnit);
+  customer.pricePerUnit = toNumber(pricePerUnit) || 1;
+  customer.currentReading = toNumber(initialUnit);
+  customer.meterNo = (meterNo||'').trim() || customer.meterNo;
+  customer.initialUnitSet = true;
+  saveMeterToStorage(stored);
+  return true;
+}
+
+// Apply a new bill to an existing customer: converts the shillings amount into units
+// using THAT customer's fixed price, advances their running reading, and records
+// paid/debt for that bill. Example from the spec: initialUnit=3, price=2000/unit,
+// bill=4000 -> units=2, readingFrom=3, readingTo=5.
+function newBillId(){
+  return 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+}
+
+// Extracts "YYYY-MM" from a date string so bills can be compared by month+year
+// regardless of the exact day, matching "tarehe mwezi umefanana".
+function billMonthKey(dateStr){
+  if(!dateStr) return null;
+  const m = String(dateStr).match(/(\d{4})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}` : null;
+}
+
+function applyBillToCustomer(customerId, { amount, paid, date }){
+  const stored = loadMeterFromStorage();
+  const customer = stored.find(c => c.id === customerId);
+  if(!customer) return null;
+  if(!customer.initialUnitSet){
+    return { error: 'no_initial_unit' };
+  }
+  const billDate = date && date.trim() ? date.trim() : new Date().toISOString().slice(0,10);
+  const monthKey = billMonthKey(billDate);
+  // Refuse a second bill for the same customer in the same month+year -- this is
+  // the "isikubali kudublicate" rule: same person, same month, already billed.
+  if(monthKey && (customer.bills||[]).some(b => billMonthKey(b.date) === monthKey)){
+    return { error: 'duplicate_month', monthKey };
+  }
+  const billAmount = toNumber(amount);
+  const paidAmount = toNumber(paid);
+  const units = customer.pricePerUnit > 0 ? Math.round((billAmount / customer.pricePerUnit) * 100)/100 : 0;
+  const readingFrom = customer.currentReading;
+  const readingTo = readingFrom + units;
+  const debt = Math.max(0, billAmount - paidAmount);
+  const bill = {
+    id: newBillId(),
+    amount: billAmount,
+    paid: paidAmount,
+    debt,
+    units,
+    readingFrom,
+    readingTo,
+    date: billDate
+  };
+  customer.currentReading = readingTo; // advance the running reading permanently
+  customer.bills.push(bill);
+  saveMeterToStorage(stored);
+  return { customer, bill };
+}
+
+// Total outstanding debt for a customer = sum of debt across all their bills.
+function customerTotalDebt(customer){
+  return (customer.bills||[]).reduce((sum,b)=>sum+(b.debt||0), 0);
+}
+function customerLastBill(customer){
+  const bills = customer.bills||[];
+  return bills.length ? bills[bills.length-1] : null;
+}
+
+// Delete a single bill by id from a customer's history, then roll their running
+// reading (currentReading) back by that bill's units -- undoing exactly what
+// applyBillToCustomer did, without touching the permanent initialUnit/price.
+// Only the LAST bill can safely roll the reading back in strict order; deleting
+// an older bill keeps the reading as-is (it no longer matches a real bill event)
+// but still removes its amount from the debt total, since the units it added
+// are now baked into every later bill's readingFrom/readingTo anyway.
+function deleteBill(customerId, billId){
+  const stored = loadMeterFromStorage();
+  const customer = stored.find(c => c.id === customerId);
+  if(!customer) return false;
+  const idx = customer.bills.findIndex(b => b.id === billId);
+  if(idx === -1) return false;
+  const isLast = idx === customer.bills.length - 1;
+  const [removed] = customer.bills.splice(idx, 1);
+  if(isLast){
+    customer.currentReading = removed.readingFrom; // reading goes back to before this bill
+  }
+  saveMeterToStorage(stored);
+  return true;
+}
+// Convenience wrapper for the common case: undo the most recent bill.
+function deleteLastBill(customerId){
+  const stored = loadMeterFromStorage();
+  const customer = stored.find(c => c.id === customerId);
+  if(!customer || !customer.bills.length) return false;
+  const lastBill = customer.bills[customer.bills.length-1];
+  return deleteBill(customerId, lastBill.id);
+}
+
+// ---------- Payments (Malipo) storage ----------
+// Independent dataset from Madeni/Mita: holds ONE aggregated record per customer
+// representing the total amount they've paid across every PDF row/date seen so far.
+const PAYMENTS_STORAGE_KEY = 'mzingaMaji_malipo_v1';
+const PAYMENTS_SENT_KEY = 'mzingaMaji_malipo_waliotumiwa_v1';
+let allPaymentsRows = [];
+let filteredPayments = [];
+
+function loadPaymentsSentSet(){
+  try{
+    const raw = localStorage.getItem(PAYMENTS_SENT_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  }catch(e){ return new Set(); }
+}
+function savePaymentsSentSet(set){
+  try{ localStorage.setItem(PAYMENTS_SENT_KEY, JSON.stringify(Array.from(set))); }catch(e){}
+}
+const paymentsSentSet = loadPaymentsSentSet();
+
+function loadPaymentsFromStorage(){
+  try{
+    const raw = localStorage.getItem(PAYMENTS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function savePaymentsToStorage(rows){
+  try{ localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(rows)); }catch(e){}
+}
+function updatePaymentsStorageInfo(){
+  const el = document.getElementById('paymentsStorageInfo');
+  if(!el) return;
+  const stored = loadPaymentsFromStorage();
+  el.textContent = stored.length ? `Wateja waliolipa waliohifadhiwa: ${stored.length}` : 'Hakuna data ya malipo iliyohifadhiwa bado.';
+}
+
+// Merge newly-parsed payment totals into whatever is already stored, so importing
+// a second PDF later ADDS to a customer's running total-paid rather than replacing
+// it -- consistent with "zijumlishwe kiwe kiasi kimoja" applying across imports too.
+// Aggregate parsed PDF rows (name/address/phone/paid/date) by phone (fallback name)
+// so a customer who paid multiple times across different rows/dates in the SAME
+// PDF ends up as one record with their paid amounts summed -- "kama kalipiwa mara
+// nyingi zijumlishwe kiwe kiasi kimoja". Each individual payment row is also kept
+// as a "receipt" (records[]) with a stable id (phone+amount+date), which is what
+// lets mergePaymentsIntoStorage tell a genuinely NEW payment apart from the same
+// PDF (or an identical row) being imported a second time by mistake.
+function paymentRecordId(r){
+  return `${r.phone || r.name}_${r.paid}_${r.date || ''}`;
+}
+function aggregatePaymentsByPhone(rows){
+  const map = new Map();
+  for(const r of rows){
+    const key = r.phone || r.name;
+    if(!map.has(key)){
+      map.set(key, { name: r.name, address: r.address, phone: r.phone, totalPaid: 0, lastDate: r.date || '', records: [] });
+    }
+    const entry = map.get(key);
+    const recId = paymentRecordId(r);
+    // skip a row that's an exact duplicate of one already counted in THIS import
+    // (e.g. the same PDF row appearing twice due to an OCR/table-boundary hiccup)
+    if(entry.records.includes(recId)) continue;
+    entry.records.push(recId);
+    entry.totalPaid += (r.paid || 0);
+    if(r.date && (!entry.lastDate || r.date >= entry.lastDate)) entry.lastDate = r.date;
+  }
+  return Array.from(map.values());
+}
+
+// Merge newly-parsed payment totals into whatever is already stored. A payment
+// only gets added to a customer's running total if its record id (phone+amount+date)
+// hasn't been seen before -- so re-importing the same PDF (same file or an
+// overlapping one) never double-counts a payment that's already been recorded.
+function mergePaymentsIntoStorage(newRows){
+  const existing = loadPaymentsFromStorage();
+  const map = new Map(existing.map(r => [r.phone || r.name, r]));
+  let addedCount = 0, skippedDuplicateCount = 0;
+  for(const r of newRows){
+    const key = r.phone || r.name;
+    if(map.has(key)){
+      const entry = map.get(key);
+      entry.records = entry.records || [];
+      for(const recId of r.records){
+        if(entry.records.includes(recId)){ skippedDuplicateCount++; continue; }
+        entry.records.push(recId);
+        // recover this specific payment's amount from the record id's amount field
+        const amount = Number(recId.split('_')[1]) || 0;
+        entry.totalPaid += amount;
+        addedCount++;
+      }
+      entry.address = r.address || entry.address;
+      if(r.lastDate && (!entry.lastDate || r.lastDate >= entry.lastDate)) entry.lastDate = r.lastDate;
+    } else {
+      map.set(key, { ...r });
+      addedCount += r.records.length;
+    }
+  }
+  const merged = Array.from(map.values());
+  savePaymentsToStorage(merged);
+  return { merged, addedCount, skippedDuplicateCount };
+}
+
+// ---------- Read (not write) the "deni la nyuma" for a meter customer from Madeni ----------
+// Per the corrected requirement: debt flows FROM Madeni INTO the meter view, never the
+// other way. Meter billing never creates/edits/removes anything in the debts store --
+// this is a pure lookup by phone number, done fresh every time it's displayed so it
+// always reflects whatever is currently in Madeni (0 if the customer has no debt there).
+function getBackDebtFromMadeni(customer){
+  if(!customer || !customer.phone) return 0;
+  const debtors = loadFromStorage();
+  const match = debtors.find(r => r.phone === customer.phone);
+  return match ? (match.debt || 0) : 0;
+}
+
+
+document.getElementById('parseBtn').addEventListener('click', ()=>{
+  const text = document.getElementById('pasteBox').value;
+  const warnEl = document.getElementById('parseWarn');
+  if(!text.trim()){
+    warnEl.textContent = 'Bandika data kwanza kabla ya kubonyeza Soma Data.';
+    warnEl.classList.remove('hidden');
+    return;
+  }
+  const { rows, skippedHeader } = parseRawText(text);
+  if(!rows.length){
+    warnEl.textContent = 'Haikuweza kusoma safu yoyote yenye namba ya simu. Hakikisha umenakili safu za Name, Contact, Bill, Paid, Debt.';
+    warnEl.classList.remove('hidden');
+    return;
+  }
+  warnEl.classList.add('hidden');
+  const newAgg = aggregateByPhone(rows);
+  allRows = mergeIntoStorage(newAgg);
+  updateStorageInfo();
+  initControls();
+});
+
+document.getElementById('clearPasteBtn').addEventListener('click', ()=>{
+  document.getElementById('pasteBox').value = '';
+});
+
+document.getElementById('csvFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    const { rows } = parseCSV(evt.target.result);
+    const warnEl = document.getElementById('parseWarn');
+    if(!rows.length){
+      warnEl.textContent = 'Haikuweza kusoma CSV hii. Hakikisha ina safu za Name, Contact, Bill, Paid, Debt.';
+      warnEl.classList.remove('hidden');
+      return;
+    }
+    warnEl.classList.add('hidden');
+    const newAgg = aggregateByPhone(rows);
+    allRows = mergeIntoStorage(newAgg);
+    updateStorageInfo();
+    initControls();
+  };
+  reader.readAsText(file);
+});
+
+// ---------- Meter section: sub-tabs (Sajili Mteja / Weka Bili) ----------
+document.querySelectorAll('#section-mita .tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('#section-mita .tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('mtab-register').classList.toggle('hidden', t.dataset.mtab!=='register');
+    document.getElementById('mtab-bill').classList.toggle('hidden', t.dataset.mtab!=='bill');
+    document.getElementById('mtab-bulkpdf').classList.toggle('hidden', t.dataset.mtab!=='bulkpdf');
+    if(t.dataset.mtab === 'bill') refreshBillCustomerOptions();
+  });
+});
+
+// ---------- Sajili Mteja (register once; initialUnit + pricePerUnit are permanent) ----------
+document.getElementById('regSaveBtn').addEventListener('click', ()=>{
+  const warnEl = document.getElementById('meterParseWarn');
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const initialUnit = document.getElementById('regInitialUnit').value;
+  const pricePerUnit = document.getElementById('regPricePerUnit').value;
+
+  if(!name){ warnEl.textContent = 'Weka jina la mteja.'; warnEl.classList.remove('hidden'); return; }
+  if(!phone){ warnEl.textContent = 'Weka namba ya simu ya mteja.'; warnEl.classList.remove('hidden'); return; }
+  if(initialUnit === '' || isNaN(Number(initialUnit))){ warnEl.textContent = 'Weka Usomaji wa Awali (namba).'; warnEl.classList.remove('hidden'); return; }
+  if(pricePerUnit === '' || Number(pricePerUnit) <= 0){ warnEl.textContent = 'Weka Bei kwa Unit (namba kubwa kuliko sifuri).'; warnEl.classList.remove('hidden'); return; }
+
+  warnEl.classList.add('hidden');
+  registerMeterCustomer({
+    name,
+    address: document.getElementById('regAddress').value,
+    phone,
+    meterNo: document.getElementById('regMeterNo').value,
+    initialUnit,
+    pricePerUnit
+  });
+
+  // clear the form for the next customer
+  document.getElementById('regName').value = '';
+  document.getElementById('regAddress').value = '';
+  document.getElementById('regPhone').value = '';
+  document.getElementById('regMeterNo').value = '';
+  document.getElementById('regInitialUnit').value = '';
+  document.getElementById('regPricePerUnit').value = '';
+
+  allMeterRows = loadMeterFromStorage();
+  updateMeterStorageInfo();
+  initMeterControls();
+  alert('Mteja amesajiliwa. Usomaji wake wa awali umehifadhiwa kudumu.');
+});
+
+// ---------- Weka Bili (converts TZS amount into units using the customer's fixed price) ----------
+function refreshBillCustomerOptions(){
+  const select = document.getElementById('billCustomerSelect');
+  if(!select) return;
+  const stored = loadMeterFromStorage().filter(c => c.initialUnitSet);
+  select.innerHTML = '<option value="">-- Chagua Mteja --</option>' +
+    stored.map(c => `<option value="${c.id}">${c.name}${c.address ? ' — '+c.address : ''}</option>`).join('');
+  if(!stored.length){
+    select.innerHTML += '';
+  }
+}
+
+document.getElementById('billCustomerSelect').addEventListener('change', ()=>{
+  updateBillPreview();
+});
+document.getElementById('billAmount').addEventListener('input', updateBillPreview);
+
+function updateBillPreview(){
+  const previewEl = document.getElementById('billPreview');
+  const custId = document.getElementById('billCustomerSelect').value;
+  const amount = toNumber(document.getElementById('billAmount').value);
+  if(!custId || !amount){ previewEl.style.display = 'none'; return; }
+  const stored = loadMeterFromStorage();
+  const customer = stored.find(c => c.id === custId);
+  if(!customer){ previewEl.style.display = 'none'; return; }
+  const units = customer.pricePerUnit > 0 ? Math.round((amount / customer.pricePerUnit) * 100)/100 : 0;
+  const from = customer.currentReading;
+  const to = from + units;
+  previewEl.style.display = 'block';
+  previewEl.innerHTML = `Hesabu: ${formatTZS(amount)} ÷ ${formatTZS(customer.pricePerUnit)}/unit = <b>${units} unit</b><br>Usomaji: kutoka <b>${from}</b> mpaka <b>${to}</b>`;
+}
+
+document.getElementById('billSaveBtn').addEventListener('click', ()=>{
+  const warnEl = document.getElementById('meterParseWarn');
+  const custId = document.getElementById('billCustomerSelect').value;
+  const amount = document.getElementById('billAmount').value;
+  const paid = document.getElementById('billPaid').value;
+  const date = document.getElementById('billDate').value;
+
+  if(!custId){ warnEl.textContent = 'Chagua mteja kwanza.'; warnEl.classList.remove('hidden'); return; }
+  if(amount === '' || isNaN(Number(amount)) || Number(amount) <= 0){ warnEl.textContent = 'Weka kiasi cha bili (namba kubwa kuliko sifuri).'; warnEl.classList.remove('hidden'); return; }
+  if(paid === '' || isNaN(Number(paid))){ warnEl.textContent = 'Weka kiasi kilicholipwa (weka 0 kama hakuna kilicholipwa).'; warnEl.classList.remove('hidden'); return; }
+
+  warnEl.classList.add('hidden');
+  const result = applyBillToCustomer(custId, { amount, paid, date });
+  if(!result){ warnEl.textContent = 'Mteja hakupatikana.'; warnEl.classList.remove('hidden'); return; }
+  if(result.error === 'no_initial_unit'){ warnEl.textContent = 'Mteja huyu bado hajawekewa Usomaji wa Awali na Bei kwa Unit. Mwekee kwanza kwenye orodha ya wateja.'; warnEl.classList.remove('hidden'); return; }
+  if(result.error === 'duplicate_month'){ warnEl.textContent = `Mteja huyu tayari ana bili ya mwezi ${result.monthKey} iliyowekwa. Hairuhusiwi kuweka bili mbili za mwezi mmoja. Futa bili ya zamani kwanza ukitaka kubadilisha.`; warnEl.classList.remove('hidden'); return; }
+
+  document.getElementById('billAmount').value = '';
+  document.getElementById('billPaid').value = '';
+  document.getElementById('billDate').value = '';
+  document.getElementById('billPreview').style.display = 'none';
+
+  allMeterRows = loadMeterFromStorage();
+  updateMeterStorageInfo();
+  initMeterControls();
+  allRows = loadFromStorage(); // meter debt may have just been synced into the Madeni store
+  alert(`Bili imewekwa. Mteja ametoka unit ${result.bill.readingFrom} mpaka unit ${result.bill.readingTo} (unit ${result.bill.units}). Deni la bili hii: ${formatTZS(result.bill.debt)}.`);
+});
+
+document.getElementById('meterClearStorageBtn').addEventListener('click', ()=>{
+  if(!confirm('Una uhakika unataka kufuta HIFADHI YOTE ya usomaji wa mita? Hatua hii haiwezi kurudishwa.')) return;
+  localStorage.removeItem(METER_STORAGE_KEY);
+  allMeterRows = [];
+  filteredMeter = [];
+  document.getElementById('meterControlsCard').style.display = 'none';
+  document.getElementById('meterResultsCard').style.display = 'none';
+  updateMeterStorageInfo();
+});
+
+
+
+// ---------- PDF parsing (via render-to-image + OCR) ----------
+// The Mzinga Maji report PDFs are exported from a web page in a way that does NOT
+// embed real selectable text (it's drawn as vector shapes), so pdf.js text extraction
+// returns almost nothing. The reliable approach is: render each PDF page to an image,
+// detect the table's horizontal grid lines directly from the pixels (this is far more
+// accurate than guessing row height from OCR word spacing, since rows here are packed
+// tightly and naive vertical-distance clustering merges/splits rows incorrectly),
+// then run OCR and assign every recognized word to the row it visually falls inside.
+
+async function renderPdfPageToCanvas(page, scale){
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  return canvas;
+}
+
+// ---------- High-precision phone-number re-OCR pass ----------
+// The general-purpose text OCR sometimes misreads one digit in a phone number
+// (e.g. "255620280706" -> "255628280706"), which then makes mergeIntoStorage
+// treat the same real customer as two different people with two different
+// debt totals. Phone numbers are the customer's real identity, so once we
+// find a word that LOOKS like a phone number, we re-run OCR on just that
+// small crop of the image with a digits-only whitelist and no dictionary --
+// this is far more accurate for digit strings than general text recognition,
+// which tends to "correct" digits into letters/punctuation it expects.
+async function reOcrPhoneCrop(canvas, word, digitsWorker){
+  const PAD = 4;
+  const x0 = Math.max(0, Math.floor(word.left) - PAD);
+  const y0 = Math.max(0, Math.floor(word.top) - PAD);
+  const cropW = Math.min(canvas.width - x0, Math.ceil(word.width || 140) + PAD*2);
+  const cropH = Math.min(canvas.height - y0, Math.ceil(word.height || 24) + PAD*2);
+  if(cropW <= 0 || cropH <= 0) return null;
+
+  const cropCanvas = document.createElement('canvas');
+  // Upscale 2x for the digit-only pass -- small crops OCR far more reliably
+  // when enlarged, since Tesseract's digit recognition improves with more pixels per character.
+  cropCanvas.width = cropW * 2;
+  cropCanvas.height = cropH * 2;
+  const ctx = cropCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(canvas, x0, y0, cropW, cropH, 0, 0, cropCanvas.width, cropCanvas.height);
+
+  try{
+    const result = await digitsWorker.recognize(cropCanvas);
+    const text = (result && result.data && result.data.text || '').replace(/\s/g,'');
+    const digitsOnly = text.replace(/[^\d]/g,'');
+    // Only trust the re-read if it produced a plausible phone-length digit string;
+    // otherwise keep the original general-OCR reading rather than risk garbage.
+    if(digitsOnly.length >= 9 && digitsOnly.length <= 13) return digitsOnly;
+    return null;
+  }catch(e){
+    return null;
+  }
+}
+
+// Detect horizontal grid-line rows by scanning pixel darkness across each row.
+// A table grid line lights up as a row where a large fraction of pixels are non-white.
+function detectRowBoundaries(canvas){
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const imgData = ctx.getImageData(0, 0, width, height).data;
+  const darkCounts = new Array(height).fill(0);
+  for(let y=0; y<height; y++){
+    let count = 0;
+    // sample every 2nd pixel horizontally for speed
+    for(let x=0; x<width; x+=2){
+      const idx = (y*width + x) * 4;
+      const r = imgData[idx], g = imgData[idx+1], b = imgData[idx+2];
+      const lum = 0.299*r + 0.587*g + 0.114*b;
+      if(lum < 245) count++;
+    }
+    darkCounts[y] = count;
+  }
+  const threshold = (width/2) * 0.6; // we sampled every 2nd pixel, so width/2 total samples
+  const rawRows = [];
+  for(let y=0; y<height; y++){
+    if(darkCounts[y] > threshold) rawRows.push(y);
+  }
+  // merge consecutive/near y-values (within 3px) into single boundary lines
+  const boundaries = [];
+  for(const y of rawRows){
+    if(boundaries.length && y - boundaries[boundaries.length-1] <= 3) continue;
+    boundaries.push(y);
+  }
+  return boundaries;
+}
+
+// Clean up common OCR misreads for a table that is mostly names + digits.
+// OCR sometimes renders "0" as stray punctuation/letters (e.g. "O", "Q", "(0)", "to)").
+// Rather than listing every possible misread, treat any short token sitting in a
+// numeric column as "0" if it contains no usable digits once non-digit characters
+// are stripped -- this generalizes to OCR noise we haven't seen before too.
+function looksNumericColumn(tok){
+  if(/^\d+$/.test(tok)) return true;
+  if(tok.length > 6) return false; // too long to plausibly be a mis-scanned "0"
+  const digitsOnly = tok.replace(/\D/g,'');
+  return digitsOnly === '' || digitsOnly === '0';
+}
+function ocrToNumber(tok){
+  if(/^\d+$/.test(tok)) return toNumber(tok);
+  const digitsOnly = tok.replace(/\D/g,'');
+  if(digitsOnly === '' || digitsOnly === '0') return 0;
+  return toNumber(digitsOnly);
+}
+
+// Assign OCR words to rows using the detected grid-line boundaries: a word belongs
+// to the row whose boundary interval [boundaries[i], boundaries[i+1]) contains its top.
+// Falls back to gap-based clustering if too few boundaries were detected (e.g. a
+// borderless table), so PDFs without visible gridlines still get a best-effort read.
+function wordsToRowsUsingBoundaries(words, boundaries){
+  if(boundaries.length >= 3){
+    const rowMap = new Map();
+    for(const w of words){
+      let idx = -1;
+      for(let i=0;i<boundaries.length-1;i++){
+        if(w.top >= boundaries[i] && w.top < boundaries[i+1]){ idx = i; break; }
+      }
+      if(idx === -1) continue; // word falls outside any detected row band (e.g. title text)
+      if(!rowMap.has(idx)) rowMap.set(idx, []);
+      rowMap.get(idx).push(w);
+    }
+    const orderedKeys = Array.from(rowMap.keys()).sort((a,b)=>a-b);
+    return orderedKeys.map(k => rowMap.get(k).sort((a,b)=>a.left-b.left).map(w=>w.text));
+  }
+  // fallback: simple gap-based clustering
+  const sorted = words.slice().sort((a,b)=>a.top-b.top || a.left-b.left);
+  const lines = [];
+  let cur = [];
+  let curMaxTop = null;
+  const GAP = 12;
+  for(const w of sorted){
+    if(cur.length===0){ cur.push(w); curMaxTop = w.top; }
+    else if(w.top - curMaxTop <= GAP){ cur.push(w); curMaxTop = Math.max(curMaxTop, w.top); }
+    else { lines.push(cur.sort((a,b)=>a.left-b.left)); cur=[w]; curMaxTop=w.top; }
+  }
+  if(cur.length) lines.push(cur.sort((a,b)=>a.left-b.left));
+  return lines.map(line => line.map(w=>w.text));
+}
+
+// ---------- Payments-specific row parser ----------
+// The Malipo report has a DIFFERENT column shape than Madeni:
+//   Name | Address | Contact | Method | Type | Amout | Bill Date
+// (no Bill/Paid/Debt columns -- just one "Amout" already paid, plus Method/Type
+// which are text like "Bank"/"Bank", not numbers). We locate the phone column,
+// then the amount is the LAST purely-numeric token before the date; any words
+// between phone and that amount (e.g. "Bank Bank") are the method/type and are
+// ignored for SMS purposes since they don't affect what the customer paid.
+function parsePaymentsRows(lineGroups){
+  const rows = [];
+  for(const cols of lineGroups){
+    if(cols.length < 4) continue;
+    const lower = cols.join(' ').toLowerCase();
+    if(lower.includes('name') && lower.includes('contact')) continue;
+    if(lower.includes('mzinga maji group') || lower.includes('about:blank')) continue;
+    if(/^\d+\s*of\s*\d+/i.test(cols.join(' '))) continue;
+
+    const phoneIdx = cols.findIndex(c => /^\+?\d{9,13}$/.test(c.replace(/\s/g,'')));
+    if(phoneIdx === -1) continue;
+
+    const dateIdx = cols.findIndex(c => /\d{4}-\d{2}-\d{2}/.test(c));
+    const phone = cols[phoneIdx];
+
+    const beforePhone = cols.slice(0, phoneIdx);
+    let name = beforePhone.join(' ');
+    let address = '';
+    if(beforePhone.length >= 2){
+      address = beforePhone[beforePhone.length-1];
+      name = beforePhone.slice(0, -1).join(' ');
+    }
+
+    // Everything between phone and date: e.g. ["Bank","Bank","42000"].
+    // The amount is the last numeric-looking token in that span.
+    const afterPhoneEnd = dateIdx > -1 ? dateIdx : cols.length;
+    const between = cols.slice(phoneIdx+1, afterPhoneEnd);
+    const numericTokens = between.filter(t => /^\d+$/.test(t) || looksNumericColumn(t));
+    const paid = numericTokens.length ? ocrToNumber(numericTokens[numericTokens.length-1]) : 0;
+
+    rows.push({
+      name: name.trim() || '(Jina halijulikani)',
+      address: address.trim(),
+      phone: normalizePhone(phone),
+      paid,
+      date: dateIdx>-1 ? cols[dateIdx] : ''
+    });
+  }
+  return rows;
+}
+
+// Parse rows shaped like: [nameWord1, nameWord2, ..., addressWord, phone, bill, paid, debt, date]
+// We find the phone token (9-13 digits), everything before it (minus the very last word,
+// which is treated as the address) is joined as the name, and numeric columns after it
+// map to bill/paid/debt, with OCR-safe zero handling.
+function parseOcrRows(lineGroups){
+  const rows = [];
+  for(const cols of lineGroups){
+    if(cols.length < 4) continue;
+    const lower = cols.join(' ').toLowerCase();
+    if(lower.includes('name') && (lower.includes('contact')||lower.includes('address'))) continue;
+    // Skip the report title/footer lines only -- NOT customer rows whose address
+    // happens to be "Mzinga A/B" (a real neighbourhood name in these reports).
+    if(lower.includes('mzinga maji group') || lower.includes('about:blank')) continue;
+    if(/^\d+\s*of\s*\d+/i.test(cols.join(' '))) continue;
+
+    const phoneIdx = cols.findIndex(c => /^\+?\d{9,13}$/.test(c.replace(/\s/g,'')));
+    if(phoneIdx === -1) continue;
+
+    const dateIdx = cols.findIndex(c => /\d{4}-\d{2}-\d{2}/.test(c));
+    const phone = cols[phoneIdx];
+
+    // everything before phone = name + address words; last word before phone = address,
+    // rest = name (handles multi-word names like "Ahmadi juma")
+    const beforePhone = cols.slice(0, phoneIdx);
+    let name = beforePhone.join(' ');
+    let address = '';
+    if(beforePhone.length >= 2){
+      address = beforePhone[beforePhone.length-1];
+      name = beforePhone.slice(0, -1).join(' ');
+    }
+
+    // numeric columns between phone and date (or to end if no date found)
+    const afterPhoneEnd = dateIdx > -1 ? dateIdx : cols.length;
+    const numericTokens = cols.slice(phoneIdx+1, afterPhoneEnd).filter(t => /^\d+$/.test(t) || looksNumericColumn(t));
+    const nums = numericTokens.map(ocrToNumber);
+
+    let bill=0, paid=0, debt=0;
+    if(nums.length >= 3){
+      bill=nums[0]; paid=nums[1]; debt=nums[2];
+    } else if(nums.length === 2){
+      // OCR dropped one of the three number columns (commonly "0" merging into
+      // neighbouring text, or a column being skipped entirely). We know
+      // Bill = Paid + Debt always holds in this report, so use that to recover
+      // the missing value correctly instead of guessing "second token = debt" --
+      // that guess silently turned a fully-paid customer (bill=paid, debt=0)
+      // into one who "owes" the full bill amount whenever the OCR'd debt
+      // column (usually just "0") got merged away.
+      const [a, b] = nums;
+      if(a === b){
+        // e.g. [40000, 40000] -- bill fully paid, the dropped 3rd column was "0" debt
+        bill = a; paid = b; debt = 0;
+      } else if(a > b){
+        // e.g. [40000, 15000] -- read as bill then debt is more plausible than
+        // bill then paid when the two differ, since a paid amount equal to the
+        // bill would have matched the a===b case above.
+        bill = a; debt = b; paid = Math.max(0, bill - debt);
+      } else {
+        // b > a: unexpected ordering, but still enforce the bill/paid/debt identity
+        bill = b; debt = a; paid = Math.max(0, bill - debt);
+      }
+    } else if(nums.length === 1){
+      debt=nums[0];
+    }
+
+    rows.push({
+      name: name.trim() || '(Jina halijulikani)',
+      address: address.trim(),
+      phone: normalizePhone(phone),
+      bill, paid, debt,
+      date: dateIdx>-1 ? cols[dateIdx] : ''
+    });
+  }
+  return rows;
+}
+
+async function extractRowsFromPdfViaOcr(arrayBuffer, onProgress, onPageDone, parserFn){
+  const parseFn = parserFn || parseOcrRows; // defaults to the debts/madeni row shape
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let allLineGroups = [];
+  let worker;
+  let digitsWorker; // second Tesseract worker, tuned specifically for phone-number re-reads
+  // Try to keep the screen awake during long multi-page OCR runs on mobile,
+  // where the browser can throttle/pause background tabs and silently stall.
+  let wakeLock = null;
+  try{
+    if('wakeLock' in navigator){
+      wakeLock = await navigator.wakeLock.request('screen').catch(()=>null);
+    }
+  }catch(e){ /* not supported, ignore */ }
+
+  try{
+    if(onProgress) onProgress('Inaandaa kisomaji cha maandishi (OCR)... (mara ya kwanza inaweza kuchukua muda kupakua)');
+    worker = await Tesseract.createWorker('eng', 1, {
+      logger: (m)=>{
+        if(!onProgress) return;
+        if(m.status === 'recognizing text' && typeof m.progress === 'number'){
+          onProgress(`Inasoma maandishi... ${Math.round(m.progress*100)}%`);
+        } else if(m.status){
+          onProgress(m.status.charAt(0).toUpperCase()+m.status.slice(1)+'...');
+        }
+      }
+    });
+    // Digits-only worker: no dictionary/language bias, so it doesn't try to
+    // "correct" a digit into a letter the way general text OCR sometimes does.
+    // This is what makes phone numbers -- the customer's true identity -- read
+    // reliably instead of names, which is what mergeIntoStorage keys on.
+    digitsWorker = await Tesseract.createWorker('eng', 1);
+    await digitsWorker.setParameters({
+      tessedit_char_whitelist: '0123456789+',
+      tessedit_pageseg_mode: '7' // treat each crop as a single line of text
+    });
+
+    for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+      if(onProgress) onProgress(`Inasoma ukurasa ${pageNum}/${pdf.numPages}...`);
+      try{
+        const page = await pdf.getPage(pageNum);
+        // scale 2.0 balances OCR accuracy vs speed -- important on large (20+ page) reports
+        const canvas = await renderPdfPageToCanvas(page, 2.0);
+        const boundaries = detectRowBoundaries(canvas);
+        const result = await worker.recognize(canvas);
+        const data = result && result.data ? result.data : null;
+        if(!data) throw new Error('OCR haikurudisha data kwa ukurasa '+pageNum);
+        const wordsArr = data.words || [];
+        const words = wordsArr.map(w => ({
+          text: (w.text||'').trim(),
+          top: w.bbox.y0,
+          left: w.bbox.x0,
+          width: w.bbox.x1 - w.bbox.x0,
+          height: w.bbox.y1 - w.bbox.y0
+        })).filter(w => w.text.length > 0);
+
+        // Re-OCR every word that already looks like a phone number (9-13 digits,
+        // allowing a couple of stray OCR characters) using the digits-only pass,
+        // and replace it with the higher-precision reading when we get one.
+        if(onProgress) onProgress(`Ukurasa ${pageNum}/${pdf.numPages}: inathibitisha namba za simu...`);
+        for(const w of words){
+          const digitCount = (w.text.match(/\d/g) || []).length;
+          const isDateShaped = /\d{4}-\d{2}-\d{2}/.test(w.text); // skip dates like "2026-06-24"
+          const looksLikePhone = !isDateShaped && digitCount >= 8 && w.text.replace(/\s/g,'').length <= 15;
+          if(!looksLikePhone) continue;
+          const refined = await reOcrPhoneCrop(canvas, w, digitsWorker);
+          if(refined) w.text = refined;
+        }
+
+        const lineGroups = wordsToRowsUsingBoundaries(words, boundaries);
+        allLineGroups = allLineGroups.concat(lineGroups);
+        // Save progress after EVERY page so a stall/crash later doesn't lose earlier pages.
+        if(onPageDone) onPageDone(parseFn(allLineGroups), pageNum, pdf.numPages);
+      }catch(pageErr){
+        // Skip a single bad page rather than aborting the whole document --
+        // partial data (24 good pages) is far more useful than none.
+        console.error('Ukurasa '+pageNum+' umeshindikana:', pageErr);
+        if(onProgress) onProgress(`Ukurasa ${pageNum} umeshindwa kusomwa, naendelea na unaofuata...`);
+      }
+    }
+  } finally {
+    if(worker) await worker.terminate();
+    if(digitsWorker) await digitsWorker.terminate();
+    if(wakeLock) wakeLock.release().catch(()=>{});
+  }
+  return parseFn(allLineGroups);
+}
+
+document.getElementById('pdfFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('pdfStatus');
+  const warnEl = document.getElementById('parseWarn');
+  statusEl.textContent = 'Inaanza kusoma PDF (OCR)... hii inaweza kuchukua sekunde chache.';
+  warnEl.classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = async (evt)=>{
+    try{
+      if(typeof Tesseract === 'undefined'){
+        throw new Error('Kisomaji cha OCR hakijapakia (mtandao unaweza kuwa mzito). Hakikisha una mtandao mzuri kisha jaribu tena.');
+      }
+      const rows = await extractRowsFromPdfViaOcr(
+        evt.target.result,
+        (msg)=>{ statusEl.textContent = msg; },
+        (partialRows, pageNum, totalPages)=>{
+          // Save after every page: if OCR stalls/crashes on page 15 of 25,
+          // the first 14 pages of debtors are already safely stored.
+          if(partialRows.length){
+            const newAgg = aggregateByPhone(partialRows);
+            allRows = mergeIntoStorage(newAgg);
+            updateStorageInfo();
+            statusEl.textContent = `Ukurasa ${pageNum}/${totalPages} umekamilika — wateja ${allRows.length} wamehifadhiwa hadi sasa...`;
+          }
+        }
+      );
+      if(!rows.length){
+        statusEl.textContent = '';
+        warnEl.textContent = 'Haikuweza kusoma safu yoyote yenye namba ya simu kutoka kwenye PDF hii. Jaribu kutumia CSV au bandika data mwenyewe.';
+        warnEl.classList.remove('hidden');
+        return;
+      }
+      statusEl.textContent = `Imekamilika: safu ${rows.length} zimesomwa na kuhifadhiwa kutoka kwenye PDF.`;
+      const newAgg = aggregateByPhone(rows);
+      allRows = mergeIntoStorage(newAgg);
+      updateStorageInfo();
+      initControls();
+    }catch(err){
+      statusEl.textContent = '';
+      const msg = (err && err.message) ? err.message : 'Hitilafu isiyojulikana. Jaribu tena au tumia mtandao wa haraka zaidi.';
+      warnEl.innerHTML = 'Hitilafu wakati wa kusoma PDF: ' + msg + '<br><br>Data ya kurasa zilizokwisha kusomwa kabla ya hitilafu tayari imehifadhiwa. Kama tatizo linaendelea, unaweza kuona kurasa za PDF kama picha hapa chini na kunakili data iliyobaki mwenyewe kwenye kichupo cha "Bandika Data".';
+      warnEl.classList.remove('hidden');
+      if(allRows.length) initControls();
+      try{
+        await showPdfPagesAsImages(evt.target.result);
+      }catch(e2){ /* ignore secondary failure */ }
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+// ---------- Meter section: bulk-import customers from a debts-style PDF ----------
+// Reuses the exact same OCR pipeline (extractRowsFromPdfViaOcr) already proven to
+// read the Mzinga Maji report layout accurately -- just routes the result into the
+// meter-customer store instead of the debt store.
+document.getElementById('meterBulkPdfFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('meterBulkPdfStatus');
+  const warnEl = document.getElementById('meterParseWarn');
+  statusEl.textContent = 'Inaanza kusoma PDF (OCR)... hii inaweza kuchukua sekunde chache.';
+  warnEl.classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = async (evt)=>{
+    try{
+      if(typeof Tesseract === 'undefined'){
+        throw new Error('Kisomaji cha OCR hakijapakia (mtandao unaweza kuwa mzito). Hakikisha una mtandao mzuri kisha jaribu tena.');
+      }
+      const rows = await extractRowsFromPdfViaOcr(
+        evt.target.result,
+        (msg)=>{ statusEl.textContent = msg; },
+        (partialRows, pageNum, totalPages)=>{
+          // Save progressively per page, same safety net as the debts import.
+          if(partialRows.length){
+            const added = bulkRegisterMeterCustomersFromDebtRows(partialRows);
+            allMeterRows = loadMeterFromStorage();
+            updateMeterStorageInfo();
+            statusEl.textContent = `Ukurasa ${pageNum}/${totalPages} umekamilika — wateja ${allMeterRows.length} wamehifadhiwa hadi sasa...`;
+          }
+        }
+      );
+      if(!rows.length){
+        statusEl.textContent = '';
+        warnEl.textContent = 'Haikuweza kusoma safu yoyote yenye namba ya simu kutoka kwenye PDF hii.';
+        warnEl.classList.remove('hidden');
+        return;
+      }
+      const added = bulkRegisterMeterCustomersFromDebtRows(rows);
+      allMeterRows = loadMeterFromStorage();
+      updateMeterStorageInfo();
+      statusEl.textContent = `Imekamilika: wateja ${added} wapya wameongezwa (wale waliokuwepo tayari hawakuguswa). Sasa weka Usomaji wa Awali na Bei kwa kila mmoja kwenye orodha chini.`;
+      initMeterControls();
+    }catch(err){
+      statusEl.textContent = '';
+      const msg = (err && err.message) ? err.message : 'Hitilafu isiyojulikana. Jaribu tena au tumia mtandao wa haraka zaidi.';
+      warnEl.textContent = 'Hitilafu wakati wa kusoma PDF: ' + msg + ' Data ya kurasa zilizokwisha kusomwa kabla ya hitilafu tayari imehifadhiwa.';
+      warnEl.classList.remove('hidden');
+      if(allMeterRows.length) initMeterControls();
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+// ---------- Weka Bili: bulk apply from a bills-style PDF ----------
+// Matches each PDF row to an already-registered meter customer by phone number,
+// then applies the bill automatically via applyBillToCustomer -- which itself
+// refuses a second bill for the same customer+month (duplicate_month), so this
+// bulk path gets the "isikubali kudublicate" protection for free, no extra
+// dedup logic needed here beyond reporting what got skipped and why.
+function applyBulkBillsFromPdfRows(pdfRows){
+  const stored = loadMeterFromStorage();
+  const byPhone = new Map(stored.filter(c=>c.phone).map(c => [c.phone, c]));
+  const applied = [];    // {customer, bill}
+  const duplicates = []; // {customer, monthKey} -- already billed that month
+  const notSetup = [];   // customer found, but initialUnit/price not set yet
+  const notFound = [];   // phone in PDF but no matching registered customer
+
+  for(const r of pdfRows){
+    const phone = normalizePhone(r.phone);
+    const customer = phone ? byPhone.get(phone) : null;
+    const billAmount = r.bill || 0;
+    const paidAmount = r.paid || 0;
+    if(!billAmount) continue; // nothing to bill for this row
+    if(!customer){ notFound.push(r); continue; }
+    if(!customer.initialUnitSet){ notSetup.push(customer); continue; }
+    const result = applyBillToCustomer(customer.id, { amount: billAmount, paid: paidAmount, date: r.date });
+    if(result && result.error === 'duplicate_month'){ duplicates.push({ customer, monthKey: result.monthKey }); continue; }
+    if(result && !result.error) applied.push(result);
+  }
+  return { applied, duplicates, notSetup, notFound };
+}
+
+document.getElementById('billsPdfFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('billsPdfStatus');
+  const warnEl = document.getElementById('meterParseWarn');
+  const resultsEl = document.getElementById('billsPdfResults');
+  statusEl.textContent = 'Inaanza kusoma PDF (OCR)... hii inaweza kuchukua sekunde chache.';
+  warnEl.classList.add('hidden');
+  resultsEl.innerHTML = '';
+  const reader = new FileReader();
+  reader.onload = async (evt)=>{
+    try{
+      if(typeof Tesseract === 'undefined'){
+        throw new Error('Kisomaji cha OCR hakijapakia (mtandao unaweza kuwa mzito). Hakikisha una mtandao mzuri kisha jaribu tena.');
+      }
+      const rows = await extractRowsFromPdfViaOcr(
+        evt.target.result,
+        (msg)=>{ statusEl.textContent = msg; },
+        null // bills are applied once at the end, not mid-scan, since order across pages matters
+      );
+      if(!rows.length){
+        statusEl.textContent = '';
+        warnEl.textContent = 'Haikuweza kusoma safu yoyote yenye namba ya simu kutoka kwenye PDF hii.';
+        warnEl.classList.remove('hidden');
+        return;
+      }
+      const { applied, duplicates, notSetup, notFound } = applyBulkBillsFromPdfRows(rows);
+      allMeterRows = loadMeterFromStorage();
+      updateMeterStorageInfo();
+      statusEl.textContent = `Imekamilika: bili ${applied.length} zimewekwa kiotomatiki.`;
+      renderBulkBillResults(applied, duplicates, notSetup, notFound);
+      applyMeterFilter();
+    }catch(err){
+      statusEl.textContent = '';
+      const msg = (err && err.message) ? err.message : 'Hitilafu isiyojulikana. Jaribu tena au tumia mtandao wa haraka zaidi.';
+      warnEl.textContent = 'Hitilafu wakati wa kusoma PDF: ' + msg;
+      warnEl.classList.remove('hidden');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+// Show one card per successfully-billed customer with a ready-to-send SMS,
+// plus clear call-outs for duplicates/skipped cases so nothing is silent.
+function renderBulkBillResults(applied, duplicates, notSetup, notFound){
+  const el = document.getElementById('billsPdfResults');
+  const tpl = document.getElementById('meterTemplate').value;
+  let html = '';
+
+  if(applied.length){
+    html += `<div class="total-bar" style="margin-bottom:10px;"><span>Bili zilizowekwa kiotomatiki</span><b>${applied.length}</b></div>`;
+    applied.forEach(({customer, bill}, idx) => {
+      const msgId = 'bulkbill_msg_'+idx;
+      const msg = fillMeterTemplate(tpl, customer);
+      html += `
+        <div class="debtor">
+          <div class="name">${customer.name}</div>
+          <div class="meta">${customer.phone || ''} ${customer.address ? '· '+customer.address : ''}</div>
+          <div class="meta">Bili: ${formatTZS(bill.amount)} · Umelipa: ${formatTZS(bill.paid)} · Unit ${bill.readingFrom}→${bill.readingTo} · Tarehe: ${bill.date}</div>
+          <textarea id="${msgId}">${msg}</textarea>
+          <div class="actions">
+            <button class="meter-send-btn" data-phone="${customer.phone}" data-msgid="${msgId}">📱 SMS</button>
+            <button class="meter-wa-btn" data-phone="${customer.phone}" data-msgid="${msgId}">💬 WhatsApp</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  if(duplicates.length){
+    html += `<div class="warn" style="margin-top:14px;">🚫 Bili ${duplicates.length} HAZIKUWEKWA kwa sababu mwezi huo tayari ulishawekewa bili: ${duplicates.map(d=>d.customer.name+' ('+d.monthKey+')').join(', ')}.</div>`;
+  }
+  if(notSetup.length){
+    html += `<div class="warn" style="margin-top:10px;">⚠️ Wateja ${notSetup.length} wamepatikana kwenye PDF lakini bado hawajawekewa Usomaji wa Awali/Bei — bili zao HAZIJAWEKWA: ${notSetup.map(c=>c.name).join(', ')}. Waenee kwenye orodha ya wateja kwanza.</div>`;
+  }
+  if(notFound.length){
+    html += `<div class="warn" style="margin-top:10px;">⚠️ Namba ${notFound.length} kwenye PDF hazikupatikana miongoni mwa wateja waliosajiliwa: ${notFound.map(r=>r.name+' ('+r.phone+')').join(', ')}.</div>`;
+  }
+  if(!applied.length && !duplicates.length && !notSetup.length && !notFound.length){
+    html = '<div class="empty">Hakuna bili yoyote yenye kiasi kilichopatikana kwenye PDF hii.</div>';
+  }
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.meter-send-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+  el.querySelectorAll('.meter-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone').replace('+','');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+}
+
+
+// ---------- Malipo (Payments) section ----------
+document.getElementById('paymentsPdfFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('paymentsPdfStatus');
+  const warnEl = document.getElementById('paymentsParseWarn');
+  statusEl.textContent = 'Inaanza kusoma PDF (OCR)... hii inaweza kuchukua sekunde chache.';
+  warnEl.classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = async (evt)=>{
+    try{
+      if(typeof Tesseract === 'undefined'){
+        throw new Error('Kisomaji cha OCR hakijapakia (mtandao unaweza kuwa mzito). Hakikisha una mtandao mzuri kisha jaribu tena.');
+      }
+      const rows = await extractRowsFromPdfViaOcr(
+        evt.target.result,
+        (msg)=>{ statusEl.textContent = msg; },
+        null, // aggregate once at the end so multi-row-per-customer summing is correct
+        parsePaymentsRows // payments report has a different column shape than debts
+      );
+      if(!rows.length){
+        statusEl.textContent = '';
+        warnEl.textContent = 'Haikuweza kusoma safu yoyote yenye namba ya simu kutoka kwenye PDF hii.';
+        warnEl.classList.remove('hidden');
+        return;
+      }
+      // Only rows with an actual paid amount count as a payment record.
+      const paidRows = rows.filter(r => (r.paid||0) > 0);
+      if(!paidRows.length){
+        statusEl.textContent = '';
+        warnEl.textContent = 'Hakuna safu yenye kiasi kilicholipwa (Paid) kwenye PDF hii.';
+        warnEl.classList.remove('hidden');
+        return;
+      }
+      const aggregated = aggregatePaymentsByPhone(paidRows);
+      const { merged, addedCount, skippedDuplicateCount } = mergePaymentsIntoStorage(aggregated);
+      allPaymentsRows = merged;
+      updatePaymentsStorageInfo();
+      statusEl.textContent = skippedDuplicateCount > 0
+        ? `Imekamilika: malipo ${addedCount} mapya yamehesabiwa. Malipo ${skippedDuplicateCount} yaliruka kwa sababu tayari yalikuwa yamehifadhiwa (hayakurudiwa).`
+        : `Imekamilika: wateja ${aggregated.length} waliolipa wamesomwa (malipo ya mtu mmoja mara nyingi yamejumlishwa kiotomatiki).`;
+      initPaymentsControls();
+    }catch(err){
+      statusEl.textContent = '';
+      const msg = (err && err.message) ? err.message : 'Hitilafu isiyojulikana. Jaribu tena au tumia mtandao wa haraka zaidi.';
+      warnEl.textContent = 'Hitilafu wakati wa kusoma PDF: ' + msg;
+      warnEl.classList.remove('hidden');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+document.getElementById('paymentsClearStorageBtn').addEventListener('click', ()=>{
+  if(!confirm('Una uhakika unataka kufuta HIFADHI YOTE ya malipo? Hatua hii haiwezi kurudishwa.')) return;
+  localStorage.removeItem(PAYMENTS_STORAGE_KEY);
+  localStorage.removeItem(PAYMENTS_SENT_KEY);
+  paymentsSentSet.clear();
+  allPaymentsRows = [];
+  filteredPayments = [];
+  document.getElementById('paymentsControlsCard').style.display = 'none';
+  document.getElementById('paymentsResultsCard').style.display = 'none';
+  updatePaymentsStorageInfo();
+});
+
+document.getElementById('paymentsApplyTemplateBtn').addEventListener('click', ()=>{
+  renderPayments(filteredPayments);
+});
+
+document.getElementById('paymentsSearchBox').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  if(!q){ renderPayments(filteredPayments); return; }
+  const matched = filteredPayments.filter(d =>
+    (d.name||'').toLowerCase().includes(q) || (d.phone||'').includes(q)
+  );
+  renderPayments(matched);
+});
+
+function fillPaymentsTemplate(tpl, d){
+  return tpl
+    .replaceAll('{jina}', d.name)
+    .replaceAll('{kiasi}', formatTZS(d.totalPaid))
+    .replaceAll('{anwani}', d.address || '')
+    .replaceAll('{namba}', d.phone || '')
+    .replaceAll('{tarehe}', d.lastDate || '');
+}
+
+function initPaymentsControls(){
+  document.getElementById('paymentsControlsCard').style.display = 'block';
+  document.getElementById('paymentsResultsCard').style.display = 'block';
+  filteredPayments = allPaymentsRows.slice().sort((a,b)=>b.totalPaid - a.totalPaid);
+  const grandTotal = allPaymentsRows.reduce((s,r)=>s+(r.totalPaid||0), 0);
+  document.getElementById('paymentsTotalAmount').textContent = formatTZS(grandTotal);
+  renderPayments(filteredPayments);
+}
+
+function renderPayments(list){
+  const listEl = document.getElementById('paymentsList');
+  const countEl = document.getElementById('paymentsCountLabel');
+  listEl.innerHTML = '';
+  if(!list.length){
+    listEl.innerHTML = '<div class="empty">Hakuna mteja wa malipo kwa vigezo hivi.</div>';
+    countEl.textContent = '';
+    return;
+  }
+  const tpl = document.getElementById('paymentsTemplate').value;
+  list.forEach((d, idx) => {
+    const isSent = paymentsSentSet.has(d.phone);
+    const div = document.createElement('div');
+    div.className = 'debtor' + (isSent ? ' sent' : '');
+    const msgId = 'payment_msg_'+idx;
+    div.innerHTML = `
+      <div class="name">${d.name}${isSent ? ' ✅' : ''}</div>
+      <div class="meta">${d.phone || 'Namba haijaonekana'} ${d.address ? '· '+d.address : ''}</div>
+      <div class="meta">Tarehe ya mwisho ya malipo: ${d.lastDate || '—'}</div>
+      <div class="amount" style="color:var(--ok);">${formatTZS(d.totalPaid)} <span style="font-size:12px; font-weight:500; color:#5a7a80;">jumla ya malipo</span></div>
+      <textarea id="${msgId}">${fillPaymentsTemplate(tpl, d)}</textarea>
+      <div class="actions">
+        <button class="payment-send-btn" data-phone="${d.phone}" data-msgid="${msgId}">📱 SMS</button>
+        <button class="payment-wa-btn" data-phone="${d.phone}" data-msgid="${msgId}">💬 WhatsApp</button>
+        <button class="payment-mark-btn" data-phone="${d.phone}">${isSent ? 'Ondoa alama' : 'Tia alama: Imetumwa'}</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+  countEl.textContent = list.length + ' wateja';
+
+  document.querySelectorAll('.payment-mark-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      if(paymentsSentSet.has(phone)) paymentsSentSet.delete(phone); else paymentsSentSet.add(phone);
+      savePaymentsSentSet(paymentsSentSet);
+      renderPayments(list);
+    });
+  });
+  document.querySelectorAll('.payment-send-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+  document.querySelectorAll('.payment-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone').replace('+','');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+}
+
+// Load previously-saved payments on page start.
+window.addEventListener('DOMContentLoaded', ()=>{
+  updatePaymentsStorageInfo();
+  const storedPayments = loadPaymentsFromStorage();
+  if(storedPayments.length){
+    allPaymentsRows = storedPayments;
+    initPaymentsControls();
+  }
+});
+
+// ---------- Section switcher: add Malipo as a third option ----------
+function showSection(name){
+  const sections = { deni: 'section-madeni', mita: 'section-mita', malipo: 'section-malipo' };
+  const buttons = { deni: 'btnSectionDeni', mita: 'btnSectionMita', malipo: 'btnSectionMalipo' };
+  Object.keys(sections).forEach(key => {
+    document.getElementById(sections[key]).classList.toggle('hidden', key !== name);
+    const btn = document.getElementById(buttons[key]);
+    btn.style.background = key === name ? '#fff' : 'rgba(255,255,255,.5)';
+    btn.style.boxShadow = key === name ? '0 4px 14px rgba(11,61,76,.15)' : 'none';
+  });
+  const titles = {
+    deni: ['Wenye Deni — Ukumbusho wa SMS', 'Bandika (paste) data ya wateja moja kwa moja kutoka kwenye ripoti yako, chagua wenye deni, na tuma SMS ya ukumbusho.'],
+    mita: ['Usomaji wa Mita — Ukumbusho wa SMS', 'Pakia ripoti ya usomaji wa mita, ona ripoti kwa mtaa, na tuma SMS ya taarifa ya usomaji kwa wateja.'],
+    malipo: ['Malipo — Uthibitisho wa SMS', 'Pakia PDF ya ripoti ya malipo, mfumo unajumlisha malipo ya kila mteja, na kutuma SMS ya asante/uthibitisho.']
+  };
+  document.getElementById('pageTitle').textContent = titles[name][0];
+  document.getElementById('pageSubtitle').textContent = titles[name][1];
+}
+document.getElementById('btnSectionMalipo').addEventListener('click', ()=> showSection('malipo'));
+
+// Fallback: render PDF pages as plain images the user can visually read/copy from,
+// used when OCR fails (e.g. no network for the language data on first use).
+async function showPdfPagesAsImages(arrayBuffer){
+  const statusEl = document.getElementById('pdfStatus');
+  let holder = document.getElementById('pdfPagesPreview');
+  if(!holder){
+    holder = document.createElement('div');
+    holder.id = 'pdfPagesPreview';
+    holder.style.marginTop = '12px';
+    document.getElementById('tab-pdf').appendChild(holder);
+  }
+  holder.innerHTML = '';
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+    const page = await pdf.getPage(pageNum);
+    const canvas = await renderPdfPageToCanvas(page, 1.8);
+    canvas.style.width = '100%';
+    canvas.style.border = '1px solid var(--line)';
+    canvas.style.borderRadius = '8px';
+    canvas.style.marginBottom = '10px';
+    holder.appendChild(canvas);
+  }
+  statusEl.textContent = '';
+}
+
+// Load previously-saved debtors on page start, so nothing is lost between sessions.
+window.addEventListener('DOMContentLoaded', ()=>{
+  updateStorageInfo();
+  const stored = loadFromStorage();
+  if(stored.length){
+    allRows = stored;
+    initControls();
+  }
+});
+
+document.getElementById('clearStorageBtn').addEventListener('click', ()=>{
+  if(!confirm('Una uhakika unataka kufuta HIFADHI YOTE ya wakopaji waliohifadhiwa kwenye kifaa hiki? Hatua hii haiwezi kurudishwa.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(SENT_KEY);
+  sentSet.clear();
+  allRows = [];
+  filtered = [];
+  document.getElementById('controlsCard').style.display = 'none';
+  document.getElementById('resultsCard').style.display = 'none';
+  document.getElementById('bulkCard').style.display = 'none';
+  updateStorageInfo();
+});
+
+// ---------- Duplicate/error detection ----------
+// Root cause this guards against: if a customer's phone number gets OCR'd
+// slightly differently between two imports (or a row's phone fails to parse
+// and falls back to using the name as the merge key), mergeIntoStorage's
+// phone-based key creates a SECOND separate record for the same real person
+// instead of updating the first -- so their debt/bill numbers look wrong
+// because you're actually looking at two different partial records, not one
+// person's true total.
+// Phone number is the customer's real identity -- two different people can share
+// a very similar or identical name (e.g. "stera sengo" vs "steven sengo"), so name
+// matching is NOT a safe way to detect duplicates and must not be used here. The
+// only real duplicate signal is the SAME phone number appearing as more than one
+// stored record (which happens if mergeIntoStorage's key ever mismatched between
+// two imports of the same person).
+// Two phone numbers differing by exactly one digit (same length) are a strong
+// signal of an OCR misread between two imports of the same real number --
+// e.g. "255620280706" vs "255620280706" read as "255628280706" one time.
+function phonesNearlyMatch(a, b){
+  if(!a || !b || a.length !== b.length) return false;
+  if(a === b) return false; // exact match is handled separately
+  let diffCount = 0;
+  for(let i=0;i<a.length;i++){
+    if(a[i] !== b[i]) diffCount++;
+    if(diffCount > 1) return false;
+  }
+  return diffCount === 1;
+}
+// Names that are exactly the same once trivial OCR noise (extra/missing single
+// letter, case) is normalized away -- used ONLY together with a near-matching
+// phone number, never alone, so two different people who happen to share a
+// name are never merged.
+function normalizeNameLoose(name){
+  return (name||'').toLowerCase().replace(/[^a-z]/g,'');
+}
+function namesNearlyMatch(a, b){
+  const na = normalizeNameLoose(a), nb = normalizeNameLoose(b);
+  if(!na || !nb) return false;
+  if(na === nb) return true;
+  // allow exactly one extra/missing/different character (e.g. "mohamedi" vs "mohamed")
+  const longer = na.length >= nb.length ? na : nb;
+  const shorter = na.length >= nb.length ? nb : na;
+  if(longer.length - shorter.length > 1) return false;
+  let i=0, j=0, edits=0;
+  while(i<longer.length && j<shorter.length){
+    if(longer[i] === shorter[j]){ i++; j++; continue; }
+    edits++;
+    if(edits > 1) return false;
+    if(longer.length === shorter.length) { i++; j++; } else { i++; }
+  }
+  return true;
+}
+
+function findDuplicateGroups(){
+  const stored = loadFromStorage();
+  const byPhone = new Map();
+  stored.forEach((r, idx) => {
+    if(!r.phone) return; // no phone number -- nothing reliable to group by
+    if(!byPhone.has(r.phone)) byPhone.set(r.phone, []);
+    byPhone.get(r.phone).push(r);
+  });
+  const groups = [];
+  const usedIdx = new Set();
+  // Pass 1: exact phone matches (definite duplicates)
+  for(const records of byPhone.values()){
+    if(records.length > 1){
+      groups.push(records);
+      records.forEach(r => usedIdx.add(stored.indexOf(r)));
+    }
+  }
+  // Pass 2: near-matching phone (1 digit off) + near-matching name -- catches
+  // the OCR-misread case where two imports of the same person produced two
+  // slightly different phone numbers, e.g. "Mohamedi kapenda" (debt 0) and
+  // "Mohamed kapenda" (stale debt from an earlier import) never getting merged
+  // by mergeIntoStorage because their phone keys didn't match exactly.
+  for(let i=0;i<stored.length;i++){
+    if(usedIdx.has(i)) continue;
+    for(let j=i+1;j<stored.length;j++){
+      if(usedIdx.has(j)) continue;
+      if(phonesNearlyMatch(stored[i].phone, stored[j].phone) && namesNearlyMatch(stored[i].name, stored[j].name)){
+        groups.push([stored[i], stored[j]]);
+        usedIdx.add(i); usedIdx.add(j);
+        break;
+      }
+    }
+  }
+  return groups;
+}
+
+function renderDuplicatesCheck(){
+  const summaryEl = document.getElementById('duplicatesSummary');
+  const listEl = document.getElementById('duplicatesList');
+  const groups = findDuplicateGroups();
+
+  if(!groups.length){
+    summaryEl.innerHTML = '<div class="note">Hakuna namba ya simu iliyorudiwa (duplicate) kwenye hifadhi. Data inaonekana safi.</div>';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  summaryEl.innerHTML = `<div class="warn">⚠️ Namba ${groups.length} za simu zenye rekodi zaidi ya moja zimepatikana. Hii hutokea mtu mmoja anapoingizwa kimakosa mara mbili kwenye hifadhi, na kusababisha deni lisilo sahihi. Angalia kila kikundi kisha bonyeza "Unganisha" kuwafanya kuwa rekodi moja sahihi.</div>`;
+
+  listEl.innerHTML = groups.map((group, gIdx) => {
+    const rowsHtml = group.map((r, rIdx) => `
+      <div style="padding:8px; border-bottom:1px solid var(--line); font-size:12.5px;">
+        <b>${r.name}</b> — ${r.phone||'(hakuna namba)'} · ${r.address||''}<br>
+        Bill: ${formatTZS(r.bill||0)} · Paid: ${formatTZS(r.paid||0)} · <span style="color:var(--danger); font-weight:700;">Debt: ${formatTZS(r.debt||0)}</span> · Tarehe: ${r.lastDate||'—'}
+      </div>`).join('');
+    const totalDebtIfMerged = group.reduce((s,r)=>s+(r.debt||0), 0);
+    const newestRecord = group.slice().sort((a,b)=>(a.lastDate||'').localeCompare(b.lastDate||''))[group.length-1];
+    return `
+      <div class="debtor" style="margin-bottom:10px;">
+        <div class="name">Kikundi ${gIdx+1}: ${group.length} rekodi zinazofanana</div>
+        ${rowsHtml}
+        <div class="note" style="margin-top:6px;">
+          Ukibonyeza "Jumlisha", deni litakuwa: <b>${formatTZS(totalDebtIfMerged)}</b>.<br>
+          Ukibonyeza "Weka Mpya Pekee", rekodi ya tarehe ${newestRecord.lastDate||'ya karibuni'} (deni ${formatTZS(newestRecord.debt||0)}) ndiyo itakayobaki, ile nyingine (ya zamani/isiyo sahihi) itafutwa.
+        </div>
+        <div class="actions">
+          <button class="merge-duplicates-btn" data-group="${gIdx}" data-mode="sum" style="background:var(--ok); color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">🔗 Jumlisha</button>
+          <button class="merge-duplicates-btn" data-group="${gIdx}" data-mode="newest" style="background:var(--sand); color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">🆕 Weka Mpya Pekee</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('.merge-duplicates-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gIdx = Number(btn.getAttribute('data-group'));
+      const mode = btn.getAttribute('data-mode');
+      const group = groups[gIdx];
+      const confirmMsg = mode === 'sum'
+        ? `Jumlisha rekodi ${group.length} za "${group[0].name}" kuwa moja? Deni litakuwa jumla ya zote.`
+        : `Weka rekodi mpya zaidi ya "${group[0].name}" pekee, ukifuta iliyobaki (labda ni data ya kizamani/isiyo sahihi)?`;
+      if(!confirm(confirmMsg)) return;
+      // rebuild storage by excluding exact object matches from `group`
+      let stored = loadFromStorage().filter(r => !group.includes(r));
+
+      let resultRecord;
+      if(mode === 'newest'){
+        // keep only the record with the most recent date -- the stale/incorrect
+        // duplicate (usually with a wrong leftover debt) is simply discarded.
+        resultRecord = group.slice().sort((a,b)=>(a.lastDate||'').localeCompare(b.lastDate||''))[group.length-1];
+      } else {
+        resultRecord = {
+          name: group[0].name,
+          address: group.find(r=>r.address)?.address || '',
+          phone: group.find(r=>r.phone)?.phone || '',
+          bill: group.reduce((s,r)=>s+(r.bill||0),0),
+          paid: group.reduce((s,r)=>s+(r.paid||0),0),
+          debt: group.reduce((s,r)=>s+(r.debt||0),0),
+          date: group.map(r=>r.lastDate).sort().pop() || ''
+        };
+      }
+      stored.push(resultRecord);
+      saveToStorage(stored);
+      allRows = stored;
+      updateStorageInfo();
+      applyFilter();
+      renderDuplicatesCheck();
+    });
+  });
+}
+
+document.getElementById('findDuplicatesBtn').addEventListener('click', ()=>{
+  document.getElementById('duplicatesCard').style.display = 'block';
+  renderDuplicatesCheck();
+  document.getElementById('duplicatesCard').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+document.getElementById('duplicatesCloseBtn').addEventListener('click', ()=>{
+  document.getElementById('duplicatesCard').style.display = 'none';
+});
+
+// One-tap cleanup: for every duplicate group found (exact same phone, or a
+// near-identical phone+name pair from an OCR misread), automatically keep
+// only the record with the most recent date and discard the older one(s).
+// This is the safe default because the newest PDF import always reflects the
+// customer's true current bill/paid/debt state -- an older stale record is
+// what causes someone who has actually paid to still show up as owing.
+document.getElementById('autoFixDuplicatesBtn').addEventListener('click', ()=>{
+  const groups = findDuplicateGroups();
+  if(!groups.length){
+    alert('Hakuna makosa/nakala yaliyopatikana. Data tayari ni safi.');
+    return;
+  }
+  if(!confirm(`Vikundi ${groups.length} vya nakala vimepatikana. Kwa kila kimoja, rekodi ya TAREHE YA KARIBUNI ZAIDI itabaki, na iliyobaki (ya zamani) itafutwa. Endelea?`)) return;
+
+  let stored = loadFromStorage();
+  let fixedCount = 0;
+  for(const group of groups){
+    stored = stored.filter(r => !group.includes(r));
+    const newestRecord = group.slice().sort((a,b)=>(a.lastDate||'').localeCompare(b.lastDate||''))[group.length-1];
+    stored.push(newestRecord);
+    fixedCount++;
+  }
+  saveToStorage(stored);
+  allRows = stored;
+  updateStorageInfo();
+  applyFilter();
+  alert(`Imekamilika: vikundi ${fixedCount} vimesafishwa. Kila mteja sasa ana rekodi moja sahihi ya hivi karibuni.`);
+});
+
+// ---------- Controls & rendering ----------
+function initControls(){
+  document.getElementById('controlsCard').style.display = 'block';
+  document.getElementById('resultsCard').style.display = 'block';
+  document.getElementById('bulkCard').style.display = 'block';
+  refreshStreetOptions();
+  applyFilter();
+}
+
+function applyFilter(){
+  const mode = document.getElementById('filterMode').value;
+  const minDebt = toNumber(document.getElementById('minDebt').value);
+  const street = document.getElementById('streetSelect').value;
+  filtered = allRows.filter(r=>{
+    if(street && (r.address||'').trim().toLowerCase() !== street.toLowerCase()) return false;
+    if(mode === 'debt_only') return r.debt > 0 && r.debt >= minDebt;
+    if(mode === 'paid_only') return r.debt <= 0;
+    return true; // 'all'
+  });
+  // sort by debt descending
+  filtered.sort((a,b)=>b.debt - a.debt);
+  render(filtered);
+  updateStreetSummary(street);
+  renderDebtSummary();
+}
+
+// Full picture of every debtor record (not just what's currently filtered):
+// how many paid in full vs still owe, total shillings on each side, the grand
+// total outstanding, and every name that's currently in debt.
+function renderDebtSummary(){
+  const paidCountEl = document.getElementById('summaryPaidCount');
+  const unpaidCountEl = document.getElementById('summaryUnpaidCount');
+  const paidTotalEl = document.getElementById('summaryPaidTotal');
+  const unpaidTotalEl = document.getElementById('summaryUnpaidTotal');
+  const grandTotalEl = document.getElementById('summaryGrandTotal');
+  const namesEl = document.getElementById('summaryDebtorNames');
+  if(!paidCountEl) return;
+
+  const paid = allRows.filter(r => r.debt <= 0);
+  const unpaid = allRows.filter(r => r.debt > 0);
+  const paidBillTotal = paid.reduce((s,r)=>s+(r.bill||0), 0);
+  const unpaidBillTotal = unpaid.reduce((s,r)=>s+(r.bill||0), 0);
+  const grandDebtTotal = unpaid.reduce((s,r)=>s+(r.debt||0), 0);
+
+  paidCountEl.textContent = paid.length + ' wateja';
+  unpaidCountEl.textContent = unpaid.length + ' wateja';
+  paidTotalEl.textContent = formatTZS(paidBillTotal);
+  unpaidTotalEl.textContent = formatTZS(unpaidBillTotal);
+  grandTotalEl.textContent = formatTZS(grandDebtTotal);
+
+  if(!unpaid.length){
+    namesEl.innerHTML = 'Hakuna mteja mwenye deni kwa sasa.';
+    return;
+  }
+  const sortedUnpaid = unpaid.slice().sort((a,b)=>b.debt-a.debt);
+  namesEl.innerHTML = '<b>Majina ya wenye deni:</b><br>' + sortedUnpaid.map(r =>
+    `${r.name} — ${formatTZS(r.debt)}`
+  ).join('<br>');
+}
+
+// Populate the "Mtaa" dropdown from every unique address seen in the stored data,
+// so the user just picks a street instead of retyping it exactly right.
+function refreshStreetOptions(){
+  const select = document.getElementById('streetSelect');
+  if(!select) return;
+  const current = select.value;
+  const streets = Array.from(new Set(
+    allRows.map(r => (r.address||'').trim()).filter(Boolean)
+  )).sort((a,b)=>a.localeCompare(b));
+  select.innerHTML = '<option value="">-- Mitaa Yote --</option>' +
+    streets.map(s => `<option value="${s}">${s}</option>`).join('');
+  if(streets.includes(current)) select.value = current;
+}
+
+// Show a small "report" summary bar for the selected street: how many customers,
+// how many owe money, and the total debt for that street specifically.
+function updateStreetSummary(street){
+  let el = document.getElementById('streetSummary');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'streetSummary';
+    el.className = 'total-bar';
+    el.style.marginTop = '10px';
+    const resultsCard = document.getElementById('resultsCard');
+    resultsCard.insertBefore(el, resultsCard.firstChild);
+  }
+  if(!street){
+    el.style.display = 'none';
+    return;
+  }
+  const streetRows = allRows.filter(r => (r.address||'').trim().toLowerCase() === street.toLowerCase());
+  const withDebt = streetRows.filter(r => r.debt > 0);
+  const totalDebt = withDebt.reduce((sum,r)=>sum+r.debt, 0);
+  el.style.display = 'flex';
+  el.innerHTML = `<span>🏘️ Mtaa wa ${street}: wateja ${streetRows.length}, wenye deni ${withDebt.length}</span><b>${formatTZS(totalDebt)}</b>`;
+}
+
+document.getElementById('applyFilterBtn').addEventListener('click', applyFilter);
+document.getElementById('viewStreetBtn').addEventListener('click', applyFilter);
+document.getElementById('streetSelect').addEventListener('change', applyFilter);
+
+document.getElementById('applyTemplateBtn').addEventListener('click', ()=>{
+  render(filtered);
+});
+
+// For a meter-synced debt, the payment status message describes the unit range
+// consumed and uses the 5th (not the 10th) as the deadline, per the requested wording:
+// "umetumia unit kadhaa kutoka pale mpaka pale, deni lako ni kadhaa, lipa kabla ya
+// tarehe 5 tukiwahisha malipo ndio huduma huwa imara na bora zaidi."
+function meterPaymentStatusMessage(d){
+  const from = d.meterUnitsFrom !== undefined ? d.meterUnitsFrom : '?';
+  const to = d.meterUnitsTo !== undefined ? d.meterUnitsTo : '?';
+  return `Umetumia unit kutoka ${from} mpaka ${to}, deni lako la mita ni ${formatTZS(d.debt)}. Lipa kabla ya tarehe 5 ili huduma iendelee kuwa imara na bora zaidi.`;
+}
+
+function fillTemplate(tpl, d){
+  return tpl
+    .replaceAll('{jina}', d.name)
+    .replaceAll('{deni}', formatTZS(d.debt))
+    .replaceAll('{anwani}', d.address || '')
+    .replaceAll('{namba}', d.phone || '')
+    .replaceAll('{tarehe}', d.lastDate || '')
+    .replaceAll('{mwisho}', formatDeadline())
+    .replaceAll('{hali}', d.meterSynced ? meterPaymentStatusMessage(d) : paymentStatusMessage(d.debt));
+}
+
+const debtorList = document.getElementById('debtorList');
+const countLabel = document.getElementById('countLabel');
+const totalAmount = document.getElementById('totalAmount');
+
+// ---------- Print a clean debts report ----------
+// Builds a plain, printer-friendly HTML table (no buttons/textareas) from the
+// currently filtered list, opens it in a new tab, and triggers the browser's
+// print dialog -- from there the user can print to paper or "Save as PDF".
+document.getElementById('printDebtsBtn').addEventListener('click', ()=>{
+  if(!filtered.length){
+    alert('Hakuna wateja wa kuprint kwenye orodha ya sasa. Badilisha kichujio kwanza.');
+    return;
+  }
+  const now = new Date();
+  const printedOn = now.toLocaleDateString('en-GB', { day:'2-digit', month:'long', year:'numeric' });
+  const grandTotal = filtered.reduce((s,r)=>s+(r.debt||0), 0);
+  const street = document.getElementById('streetSelect').value;
+
+  const rowsHtml = filtered.map((d, idx) => `
+    <tr>
+      <td>${idx+1}</td>
+      <td>${d.name}</td>
+      <td>${d.address || ''}</td>
+      <td>${d.phone || ''}</td>
+      <td style="text-align:right;">${formatTZS(d.bill||0)}</td>
+      <td style="text-align:right;">${formatTZS(d.paid||0)}</td>
+      <td style="text-align:right; font-weight:700;">${formatTZS(d.debt||0)}</td>
+    </tr>`).join('');
+
+  const printHtml = `
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<title>Ripoti ya Madeni - Mzinga Maji</title>
+<style>
+  body{ font-family: Arial, Helvetica, sans-serif; margin: 24px; color:#0b2530; }
+  h1{ font-size:20px; margin-bottom:2px; }
+  .sub{ color:#555; font-size:13px; margin-bottom:18px; }
+  table{ width:100%; border-collapse: collapse; font-size:12.5px; }
+  th, td{ border:1px solid #ccc; padding:6px 8px; text-align:left; }
+  th{ background:#eaf5f4; }
+  tfoot td{ font-weight:700; background:#f5f5f5; }
+  @media print {
+    button{ display:none; }
+  }
+</style>
+</head>
+<body>
+  <h1>Mzinga Maji — Ripoti ya Madeni</h1>
+  <div class="sub">
+    Imechapishwa: ${printedOn}${street ? ' · Mtaa: '+street : ''} · Idadi ya wateja: ${filtered.length}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Jina</th><th>Mtaa</th><th>Namba</th>
+        <th style="text-align:right;">Bill</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Debt</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+    <tfoot>
+      <tr><td colspan="6" style="text-align:right;">JUMLA YA DENI</td><td style="text-align:right;">${formatTZS(grandTotal)}</td></tr>
+    </tfoot>
+  </table>
+  <button onclick="window.print()" style="margin-top:16px; padding:10px 16px; font-size:14px;">🖨️ Print / Save as PDF</button>
+</body>
+</html>`;
+
+  const printWindow = window.open('', '_blank');
+  if(!printWindow){
+    alert('Kivinjari kimezuia dirisha jipya kufunguka. Ruhusu "popups" kwa tovuti hii kisha jaribu tena.');
+    return;
+  }
+  printWindow.document.write(printHtml);
+  printWindow.document.close();
+  printWindow.onload = () => printWindow.print();
+});
+
+function render(list){
+  debtorList.innerHTML = '';
+  if(!list.length){
+    debtorList.innerHTML = '<div class="empty">Hakuna aliyeonekana kwa vigezo hivi.</div>';
+    countLabel.textContent = '';
+    totalAmount.textContent = formatTZS(0);
+    return;
+  }
+  const tpl = document.getElementById('template').value;
+  let total = 0;
+  list.forEach((d, idx) => {
+    total += Number(d.debt)||0;
+    const isSent = sentSet.has(d.phone);
+    const div = document.createElement('div');
+    div.className = 'debtor' + (isSent ? ' sent' : '');
+    const msgId = 'msg_'+idx;
+    const auditId = 'audit_'+idx;
+    const hasSourceRows = d.sourceRows && d.sourceRows.length > 0;
+    const auditHtml = hasSourceRows ? d.sourceRows.map(r =>
+      `<div style="padding:4px 0; border-bottom:1px solid var(--line); font-size:12px;">Tarehe ${r.date||'—'}: Bill=${formatTZS(r.bill)} · Paid=${formatTZS(r.paid)} · Debt=${formatTZS(r.debt)}</div>`
+    ).join('') : '';
+    div.innerHTML = `
+      <div class="name">${d.name}${isSent ? ' ✅' : ''}</div>
+      <div class="meta">${d.phone || 'Namba haijaonekana'} ${d.address ? '· '+d.address : ''}</div>
+      <div class="amount">${formatTZS(d.debt)}</div>
+      <div class="meta">Mwisho wa malipo: <b>${formatDeadline()}</b> — <span style="color:${daysUntilDeadline()>0 ? 'var(--ok)' : (daysUntilDeadline()===0 ? 'var(--sand)' : 'var(--danger)')}; font-weight:600;">${daysUntilDeadline()>0 ? 'zimebaki siku '+daysUntilDeadline() : (daysUntilDeadline()===0 ? 'LEO NDIO MWISHO' : 'IMEPITA siku '+Math.abs(daysUntilDeadline()))}</span></div>
+      <textarea id="${msgId}">${fillTemplate(tpl, d)}</textarea>
+      <div class="actions">
+        <button class="send-btn" data-phone="${d.phone}" data-msgid="${msgId}">📱 SMS</button>
+        <button class="wa-btn" data-phone="${d.phone}" data-msgid="${msgId}">💬 WhatsApp</button>
+        <button class="mark-btn" data-phone="${d.phone}">${isSent ? 'Ondoa alama' : 'Tia alama: Imetumwa'}</button>
+        <button class="emergency-btn" data-phone="${d.phone}">🚨 Dharura</button>
+        ${hasSourceRows ? `<button class="toggle-audit-btn" data-target="${auditId}" style="background:#fff; border:1px solid var(--line); color:var(--deep); border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">🔍 Rows za Asili (${d.sourceRows.length})</button>` : ''}
+      </div>
+      ${hasSourceRows ? `<div id="${auditId}" class="hidden" style="margin-top:8px; background:var(--foam); border-radius:8px; padding:6px 10px;">${auditHtml}</div>` : ''}
+    `;
+    debtorList.appendChild(div);
+  });
+  countLabel.textContent = list.length + ' watu';
+  totalAmount.textContent = formatTZS(total);
+
+  document.querySelectorAll('.toggle-audit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.getAttribute('data-target')).classList.toggle('hidden');
+    });
+  });
+  document.querySelectorAll('.send-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika. Tafadhali ibonyeze mwenyewe.'); return; }
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+  document.querySelectorAll('.wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone').replace('+','');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+  document.querySelectorAll('.mark-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const phone = btn.getAttribute('data-phone');
+      if(sentSet.has(phone)) sentSet.delete(phone); else sentSet.add(phone);
+      saveSentSet(sentSet);
+      render(filtered);
+    });
+  });
+  document.querySelectorAll('.emergency-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      if(!phone){ alert('Namba ya simu haikutambulika. Tafadhali ibonyeze mwenyewe.'); return; }
+      const d = list.find(r => r.phone === phone);
+      if(!d){ alert('Mteja hakupatikana.'); return; }
+      const tpl = document.getElementById('emergencyTemplate').value;
+      const msg = fillTemplate(tpl, d);
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+}
+
+// ---------- Meter reading: template, render, filters ----------
+// Same wording style as the Madeni "meter debt" message, but used directly on the
+// meter customer's own card: "Umetumia unit kutoka X mpaka Y, deni la nyuma ni Z."
+function meterCardStatusMessage(d){
+  const lastBill = customerLastBill(d);
+  const backDebt = getBackDebtFromMadeni(d);
+  const from = lastBill ? lastBill.readingFrom : d.initialUnit;
+  const to = lastBill ? lastBill.readingTo : d.currentReading;
+  const isSevere = backDebt >= MKALI_THRESHOLD; // 3000+ gets the firmer, still-respectful wording
+
+  if(!lastBill){
+    if(backDebt <= 0) return `Bado hakuna bili iliyowekwa. Usomaji wa awali: ${d.initialUnit} unit.`;
+    return isSevere
+      ? `Bado hakuna usomaji mpya, lakini una deni la nyuma la ${formatTZS(backDebt)}. Tunakuheshimu sana kama mteja wetu, na tunaomba ulipe kabla ya tarehe 5 ili kuepuka kusitishwa kwa huduma. Asante kwa kuelewa.`
+      : `Bado hakuna usomaji mpya, lakini una deni la nyuma la ${formatTZS(backDebt)}. Lipa kabla ya tarehe 5 ili huduma iendelee kuwa imara na bora zaidi.`;
+  }
+
+  const currentBill = lastBill.amount;
+  const jumla = currentBill + backDebt;
+
+  if(backDebt > 0){
+    if(isSevere){
+      return `Umetumia unit kutoka ${from} mpaka ${to}, bili ya mwezi huu ${formatTZS(currentBill)}, deni la nyuma ${formatTZS(backDebt)}, jumla ya kulipa ${formatTZS(jumla)}. Wewe ni mteja muhimu kwetu na tunathamini uhusiano wetu -- tunaomba ulipe kabla ya tarehe 5, vinginevyo huduma italazimika kusitishwa. Asante kwa uelewa wako.`;
+    }
+    return `Umetumia unit kutoka ${from} mpaka ${to}, bili ya mwezi huu ${formatTZS(currentBill)}, deni la nyuma ${formatTZS(backDebt)}, jumla ya kulipa ${formatTZS(jumla)}. Lipa kabla ya tarehe 5 ili huduma iendelee kuwa imara na bora zaidi.`;
+  }
+  return `Umetumia unit kutoka ${from} mpaka ${to}, bili ya mwezi huu ${formatTZS(currentBill)}. Hauna deni la nyuma, asante!`;
+}
+
+function fillMeterTemplate(tpl, d){
+  const lastBill = customerLastBill(d);
+  const backDebt = getBackDebtFromMadeni(d);
+  const jumla = (lastBill ? lastBill.amount : 0) + backDebt;
+  return tpl
+    .replaceAll('{jina}', d.name)
+    .replaceAll('{anwani}', d.address || '')
+    .replaceAll('{namba}', d.phone || '')
+    .replaceAll('{mita}', d.meterNo || '')
+    .replaceAll('{uliopita}', lastBill ? String(lastBill.readingFrom) : String(d.initialUnit))
+    .replaceAll('{sasa}', String(d.currentReading))
+    .replaceAll('{matumizi}', lastBill ? String(lastBill.units) : '0')
+    .replaceAll('{tarehe}', lastBill ? lastBill.date : '')
+    .replaceAll('{bili}', lastBill ? formatTZS(lastBill.amount) : formatTZS(0))
+    .replaceAll('{paid}', lastBill ? formatTZS(lastBill.paid) : formatTZS(0))
+    .replaceAll('{deni}', formatTZS(backDebt))
+    .replaceAll('{jumla}', formatTZS(jumla))
+    .replaceAll('{hali}', meterCardStatusMessage(d));
+}
+
+// Fill the SAME emergencyTemplate used in Madeni, but for a meter customer record.
+// This is the single source of truth: editing #emergencyTemplate (or picking a
+// preset from #emergencyReason) changes the message everywhere it's used --
+// Madeni cards, meter cards, and the "Salama" list all read from this one textarea.
+function fillEmergencyTemplateForMeterCustomer(d){
+  const tpl = document.getElementById('emergencyTemplate').value;
+  const backDebt = getBackDebtFromMadeni(d);
+  return tpl
+    .replaceAll('{jina}', d.name)
+    .replaceAll('{anwani}', d.address || '')
+    .replaceAll('{namba}', d.phone || '')
+    .replaceAll('{deni}', formatTZS(backDebt));
+}
+
+function renderMeter(list){
+  const meterList = document.getElementById('meterList');
+  const meterCountLabel = document.getElementById('meterCountLabel');
+  const meterTotalUnits = document.getElementById('meterTotalUnits');
+  meterList.innerHTML = '';
+  if(!list.length){
+    meterList.innerHTML = '<div class="empty">Hakuna mteja aliyeonekana kwa vigezo hivi.</div>';
+    meterCountLabel.textContent = '';
+    meterTotalUnits.textContent = '0';
+    return;
+  }
+  const tpl = document.getElementById('meterTemplate').value;
+  let totalUnits = 0;
+  list.forEach((d, idx) => {
+    totalUnits += Number(d.currentReading - d.initialUnit) || 0;
+    const div = document.createElement('div');
+
+    // Bulk-imported customers with no initialUnit/price set yet get a setup form
+    // instead of the normal SMS card -- this is the "kazi yangu" step the user
+    // does once per customer after a PDF import, and it locks after saving.
+    if(!d.initialUnitSet){
+      div.className = 'debtor';
+      div.style.borderLeft = '3px solid var(--sand)';
+      div.innerHTML = `
+        <div class="name">${d.name} <span style="font-size:11px; color:var(--sand); font-weight:700;">(Bado hajawekewa Initial Unit)</span></div>
+        <div class="meta">${d.phone || 'Namba haijaonekana'} ${d.address ? '· '+d.address : ''}</div>
+        <div class="row" style="margin-top:8px; gap:8px;">
+          <input type="number" class="setup-initial" data-id="${d.id}" placeholder="Usomaji wa Awali" style="flex:1;">
+          <input type="number" class="setup-price" data-id="${d.id}" placeholder="Bei kwa Unit (TZS)" style="flex:1;">
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn small setup-save-btn" data-id="${d.id}">Hifadhi (Mara Moja Tu)</button>
+        </div>
+      `;
+      meterList.appendChild(div);
+      return;
+    }
+
+    const lastBill = customerLastBill(d);
+    const backDebt = getBackDebtFromMadeni(d);
+    div.className = 'debtor';
+    const msgId = 'meter_msg_'+idx;
+    const historyId = 'meter_hist_'+idx;
+    const billsHtml = (d.bills||[]).slice().reverse().map(b => `
+      <div class="billRow" style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:12.5px;">
+        <span>${b.date}: ${formatTZS(b.amount)} (unit ${b.readingFrom}→${b.readingTo})</span>
+        <button class="delete-bill-btn" data-custid="${d.id}" data-billid="${b.id}" style="background:none; border:1px solid var(--danger); color:var(--danger); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Futa</button>
+      </div>`).join('') || '<div style="font-size:12.5px; color:#5a7a80;">Bado hakuna bili.</div>';
+    const currentBillAmount = lastBill ? lastBill.amount : 0;
+    const jumlaKulipa = currentBillAmount + backDebt;
+    div.innerHTML = `
+      <div class="name">${d.name}</div>
+      <div class="meta">${d.phone || 'Namba haijaonekana'} ${d.address ? '· '+d.address : ''}</div>
+      <div class="meta">Mita: <b>${d.meterNo || '—'}</b> · Awali: ${d.initialUnit} · Sasa: ${d.currentReading} · Bei/unit: ${formatTZS(d.pricePerUnit)}</div>
+      ${lastBill ? `<div class="meta">Bili ya mwisho (${lastBill.date}): ${formatTZS(lastBill.amount)} — unit ${lastBill.readingFrom}→${lastBill.readingTo} (${lastBill.units} unit)</div>` : `<div class="meta">Bado hakuna bili iliyowekwa.</div>`}
+      <div class="meta" style="display:flex; justify-content:space-between; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line);">
+        <span>Bili ya sasa: <b>${formatTZS(currentBillAmount)}</b></span>
+        <span>Deni la nyuma: <b style="color:${backDebt>0?'var(--danger)':'var(--ok)'};">${formatTZS(backDebt)}</b></span>
+      </div>
+      <div class="amount" style="color:${jumlaKulipa>0 ? 'var(--danger)' : 'var(--ok)'};">${formatTZS(jumlaKulipa)} <span style="font-size:12px; font-weight:500; color:#5a7a80;">jumla ya kulipa</span></div>
+      <textarea id="${msgId}">${fillMeterTemplate(tpl, d)}</textarea>
+      <div class="actions">
+        <button class="meter-send-btn" data-phone="${d.phone}" data-msgid="${msgId}">📱 SMS</button>
+        <button class="meter-wa-btn" data-phone="${d.phone}" data-msgid="${msgId}">💬 WhatsApp</button>
+        <button class="meter-emergency-btn" data-id="${d.id}" style="background:var(--danger); color:#fff; border:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">🚨 Dharura</button>
+        ${lastBill ? `<button class="delete-last-bill-btn" data-custid="${d.id}" style="background:#fff; border:1px solid var(--danger); color:var(--danger); border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">↩️ Futa Bili ya Mwisho</button>` : ''}
+        <button class="toggle-history-btn" data-target="${historyId}" style="background:#fff; border:1px solid var(--line); color:var(--deep); border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">📜 Historia ya Bili</button>
+      </div>
+      <div id="${historyId}" class="hidden" style="margin-top:10px; background:var(--foam); border-radius:8px; padding:8px 10px;">${billsHtml}</div>
+    `;
+    meterList.appendChild(div);
+  });
+  meterCountLabel.textContent = list.length + ' wateja';
+  meterTotalUnits.textContent = totalUnits.toLocaleString('en-US') + ' unit';
+
+  document.querySelectorAll('.toggle-history-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.getAttribute('data-target')).classList.toggle('hidden');
+    });
+  });
+  document.querySelectorAll('.delete-last-bill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const custId = btn.getAttribute('data-custid');
+      if(!confirm('Futa bili ya mwisho ya mteja huyu? Usomaji utarudi nyuma na deni la bili hii litaondolewa.')) return;
+      const ok = deleteLastBill(custId);
+      if(!ok){ alert('Haikuweza kufuta bili.'); return; }
+      allMeterRows = loadMeterFromStorage();
+      allRows = loadFromStorage();
+      updateMeterStorageInfo();
+      applyMeterFilter();
+    });
+  });
+  document.querySelectorAll('.delete-bill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const custId = btn.getAttribute('data-custid');
+      const billId = btn.getAttribute('data-billid');
+      if(!confirm('Futa bili hii mahususi? Deni lake litaondolewa kwenye jumla.')) return;
+      const ok = deleteBill(custId, billId);
+      if(!ok){ alert('Haikuweza kufuta bili.'); return; }
+      allMeterRows = loadMeterFromStorage();
+      allRows = loadFromStorage();
+      updateMeterStorageInfo();
+      applyMeterFilter();
+    });
+  });
+  document.querySelectorAll('.setup-save-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const card = btn.closest('.debtor');
+      const initialUnit = card.querySelector('.setup-initial').value;
+      const pricePerUnit = card.querySelector('.setup-price').value;
+      if(initialUnit === '' || isNaN(Number(initialUnit))){ alert('Weka Usomaji wa Awali (namba).'); return; }
+      if(pricePerUnit === '' || Number(pricePerUnit) <= 0){ alert('Weka Bei kwa Unit (namba kubwa kuliko sifuri).'); return; }
+      const ok = setInitialUnitOnce(id, { initialUnit, pricePerUnit });
+      if(!ok){ alert('Mteja huyu tayari amewekewa Usomaji wa Awali; haiwezi kubadilishwa tena.'); return; }
+      allMeterRows = loadMeterFromStorage();
+      updateMeterStorageInfo();
+      applyMeterFilter();
+    });
+  });
+  document.querySelectorAll('.meter-send-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika. Tafadhali ibonyeze mwenyewe.'); return; }
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+  document.querySelectorAll('.meter-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phone = btn.getAttribute('data-phone').replace('+','');
+      const msg = document.getElementById(btn.getAttribute('data-msgid')).value;
+      if(!phone){ alert('Namba ya simu haikutambulika.'); return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+  document.querySelectorAll('.meter-emergency-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const d = list.find(r => r.id === id);
+      if(!d || !d.phone){ alert('Namba ya simu haikutambulika.'); return; }
+      const msg = fillEmergencyTemplateForMeterCustomer(d);
+      window.location.href = `sms:${d.phone}?body=${encodeURIComponent(msg)}`;
+    });
+  });
+}
+
+function refreshMeterStreetOptions(){
+  const select = document.getElementById('meterStreetSelect');
+  if(!select) return;
+  const current = select.value;
+  const streets = Array.from(new Set(
+    allMeterRows.map(r => (r.address||'').trim()).filter(Boolean)
+  )).sort((a,b)=>a.localeCompare(b));
+  select.innerHTML = '<option value="">-- Mitaa Yote --</option>' +
+    streets.map(s => `<option value="${s}">${s}</option>`).join('');
+  if(streets.includes(current)) select.value = current;
+}
+
+function applyMeterFilter(){
+  const street = document.getElementById('meterStreetSelect').value;
+  filteredMeter = allMeterRows.filter(r=>{
+    if(street && (r.address||'').trim().toLowerCase() !== street.toLowerCase()) return false;
+    return true;
+  });
+  filteredMeter.sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+  renderMeter(filteredMeter);
+}
+
+function initMeterControls(){
+  document.getElementById('meterControlsCard').style.display = 'block';
+  document.getElementById('meterResultsCard').style.display = 'block';
+  refreshMeterStreetOptions();
+  refreshBillCustomerOptions();
+  applyMeterFilter();
+}
+
+document.getElementById('meterViewStreetBtn').addEventListener('click', applyMeterFilter);
+document.getElementById('meterStreetSelect').addEventListener('change', applyMeterFilter);
+document.getElementById('meterSearchBox').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  if(!q){ renderMeter(filteredMeter); return; }
+  const matched = filteredMeter.filter(d =>
+    (d.name||'').toLowerCase().includes(q) || (d.phone||'').includes(q) || (d.meterNo||'').toLowerCase().includes(q)
+  );
+  renderMeter(matched);
+});
+
+// ---------- Section switcher (Madeni <-> Usomaji wa Mita <-> Malipo) ----------
+document.getElementById('btnSectionDeni').addEventListener('click', ()=> showSection('deni'));
+document.getElementById('btnSectionMita').addEventListener('click', ()=> showSection('mita'));
+
+// Load previously-saved meter readings on page start, same as debts.
+window.addEventListener('DOMContentLoaded', ()=>{
+  updateMeterStorageInfo();
+  const storedMeter = loadMeterFromStorage();
+  if(storedMeter.length){
+    allMeterRows = storedMeter;
+    initMeterControls();
+  }
+});
+
+// ---------- Tuma kwa Wote (bulk SMS queue) ----------
+// Simu haziwezi kutuma SMS nyingi kwa app moja bila mtumiaji kubonyeza "Tuma" kila mara
+// (hii ni kizuizi cha mfumo wa simu, si cha programu hii). Njia bora zaidi ni "queue":
+// tunafungua SMS moja, mtumiaji anabonyeza tuma, kisha inayofuata inafunguka yenyewe.
+let bulkQueue = [];
+let bulkIndex = 0;
+let bulkTimer = null;
+const BULK_DELAY_MS = 3500; // muda kati ya kufungua kila SMS
+
+function startBulkSend(){
+  bulkQueue = filtered.filter(d => d.phone); // wale wenye namba pekee
+  bulkIndex = 0;
+  if(!bulkQueue.length){
+    alert('Hakuna namba za simu zilizotambulika kwenye orodha ya sasa.');
+    return;
+  }
+  document.getElementById('bulkSendBtn').style.display = 'none';
+  document.getElementById('stopBulkBtn').style.display = 'block';
+  sendNextInQueue();
+}
+
+function sendNextInQueue(){
+  const progressEl = document.getElementById('bulkProgress');
+  if(bulkIndex >= bulkQueue.length){
+    progressEl.textContent = `Imekamilika: SMS ${bulkQueue.length} zilifunguliwa.`;
+    stopBulkSend();
+    return;
+  }
+  const d = bulkQueue[bulkIndex];
+  const tpl = document.getElementById('template').value;
+  const msg = fillTemplate(tpl, d);
+  progressEl.textContent = `Inatuma ${bulkIndex+1}/${bulkQueue.length}: ${d.name}...`;
+  window.location.href = `sms:${d.phone}?body=${encodeURIComponent(msg)}`;
+  sentSet.add(d.phone);
+  saveSentSet(sentSet);
+  bulkIndex++;
+  bulkTimer = setTimeout(sendNextInQueue, BULK_DELAY_MS);
+}
+
+function stopBulkSend(){
+  if(bulkTimer) clearTimeout(bulkTimer);
+  bulkTimer = null;
+  document.getElementById('bulkSendBtn').style.display = 'block';
+  document.getElementById('stopBulkBtn').style.display = 'none';
+  render(filtered);
+}
+
+document.getElementById('bulkSendBtn').addEventListener('click', startBulkSend);
+document.getElementById('stopBulkBtn').addEventListener('click', ()=>{
+  document.getElementById('bulkProgress').textContent = `Imesimamishwa baada ya ${bulkIndex}/${bulkQueue.length}.`;
+  stopBulkSend();
+});
+
+document.getElementById('searchBox').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase().trim();
+  if(!q){ render(filtered); return; }
+  const subset = filtered.filter(d =>
+    d.name.toLowerCase().includes(q) || (d.phone||'').includes(q)
+  );
+  render(subset);
+});
+</script>
+</body>
+</html>
